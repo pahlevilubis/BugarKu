@@ -23,6 +23,7 @@ private const val MESH_MATRAS = 0
 private const val MESH_DINDING = 2
 private const val MESH_BOTOL = 3
 private const val FOV = 24f
+private const val UJI_PENGHALUS = true // sementara, hanya untuk uji
 
 /** Yang harus digambar pada satu frame. */
 internal class Adegan {
@@ -99,7 +100,8 @@ private object M4 {
 
 /** Peta otot satu bahan: tiap teksel menyimpan sampai dua otot beserta bobotnya. */
 private class PetaOtot(val n: Int, val piksel: IntArray, val tekstur: Int) {
-    var kunci = ""
+    /** Nilai otot yang terakhir disusun ke tekstur. */
+    var terakhir: FloatArray? = null
 }
 
 private class ModelGl(val data: ModelData, val vao: Int, val warna: IntArray, val detail: IntArray, val otot: Array<PetaOtot>)
@@ -333,10 +335,9 @@ internal class Penggambar(private val aset: AssetManager) {
 
     /** Gabungkan otot yang aktif jadi satu tekstur: R = bentuk otot, G = seberapa kuat bekerja. */
     private fun susunOtot(p: PetaOtot, aktif: FloatArray) {
-        val kunci = aktif.joinToString()
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, p.tekstur)
-        if (p.kunci == kunci) return
-        p.kunci = kunci
+        if (p.terakhir === aktif) return
+        p.terakhir = aktif
         val o = ByteArray(p.piksel.size * 2)
         for (i in p.piksel.indices) {
             val c = p.piksel[i]
@@ -403,7 +404,7 @@ internal class Penggambar(private val aset: AssetManager) {
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
         val n = IntArray(1)
         GLES20.glGetIntegerv(GLES20.GL_SAMPLES, n, 0)
-        contoh = if (n[0] > 1) n[0] else Penghalus().also { penghalus = it }.contoh
+        contoh = if (n[0] > 1 && !UJI_PENGHALUS) n[0] else Penghalus().also { penghalus = it }.contoh
         Log.i("Peraga3D", "${GLES20.glGetString(GLES20.GL_RENDERER)}, contoh layar ${n[0]}, dipakai $contoh")
     }
 

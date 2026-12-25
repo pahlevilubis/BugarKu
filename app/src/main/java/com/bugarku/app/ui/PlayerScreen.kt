@@ -8,13 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
@@ -246,7 +247,90 @@ fun PlayerScreen(r: Rencana, onTutup: () -> Unit) {
         )
     }
 
-    Column(Modifier.fillMaxSize().background(cs.background).statusBarsPadding().navigationBarsPadding()) {
+    val konfig = LocalConfiguration.current
+    val mendatar = konfig.screenWidthDp > konfig.screenHeightDp && konfig.screenHeightDp < 600
+
+    val bagianPeraga: @Composable (Modifier) -> Unit = { m ->
+        Box(m) {
+            // gerakan per detik yang dua sisi: peraga ikut berganti sisi bersama aba-aba suara
+            val perSisi = langkah.g.detik && langkah.g.sisi
+            val sisi = if (!perSisi) 0 else if (fase == Fase.KERJA && sisa <= totalFase / 2f) 2 else 1
+            PeragaBerkendali(langkah.g, kendali, Modifier.fillMaxSize(), jalan = !jeda, sisi = sisi)
+            if (fase == Fase.BERSIAP) {
+                Row(
+                    Modifier.align(Alignment.TopStart).padding(12.dp)
+                        .clip(CircleShape).background(Color.Black.copy(alpha = 0.55f))
+                        .padding(horizontal = 18.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("BERSIAP", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Spacer(Modifier.width(12.dp))
+                    Text("${ceil(sisa).toInt().coerceAtLeast(0)}", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black)
+                }
+            }
+        }
+    }
+    val bagianKendali: @Composable () -> Unit = {
+        Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(langkah.g.nama, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+            val ket = buildString {
+                if (langkah.totalPutaran > 1) append("Putaran ${langkah.putaran} dari ${langkah.totalPutaran} · ")
+                append(Isi.namaKategori(langkah.g.kat))
+            }
+            Text(ket, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+            Spacer(Modifier.height(6.dp))
+            if (langkah.g.detik && fase == Fase.KERJA) {
+                Text(jamMenit(ceil(sisa).toInt()), fontSize = 64.sp, fontWeight = FontWeight.Black, color = cs.onBackground)
+                if (langkah.g.sisi) {
+                    Text(
+                        if (sisa > totalFase / 2f) "Sisi kanan" else "Sisi kiri",
+                        style = MaterialTheme.typography.titleMedium, color = cs.primary,
+                    )
+                }
+                LinearProgressIndicator(
+                    progress = { if (totalFase > 0f) (1f - sisa / totalFase).coerceIn(0f, 1f) else 0f },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(8.dp).clip(CircleShape),
+                    color = cs.primary, trackColor = cs.surfaceContainerHighest,
+                )
+            } else {
+                val teks = if (langkah.g.detik) jamMenit(lamaKerja(langkah)) else "x${langkah.n}"
+                Text(teks, fontSize = 64.sp, fontWeight = FontWeight.Black, color = cs.onBackground)
+                if (langkah.g.sisi) Text("tiap sisi", style = MaterialTheme.typography.titleMedium, color = cs.primary)
+                if (fase == Fase.KERJA) {
+                    Text(
+                        "Waktu ${jamMenit(berjalan.toInt())}", style = MaterialTheme.typography.bodyMedium,
+                        color = cs.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TombolBulat(Icons.Rounded.SkipPrevious, "Sebelumnya", aktif = idx > 0 || fase == Fase.KERJA) {
+                    if (fase == Fase.KERJA && berjalan > 3f) mulaiKerja(idx) else mulaiKerja(idx - 1)
+                }
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.weight(1f)) {
+                    if (fase == Fase.KERJA && !langkah.g.detik) {
+                        TombolBesar("Selesai", ikon = Icons.Rounded.Check, onClick = { selesaiLangkah(true) })
+                    } else {
+                        TombolBesar(
+                            if (jeda) "Lanjut" else "Jeda",
+                            ikon = if (jeda) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                            onClick = { jeda = !jeda; if (jeda) pemandu.diam() },
+                            gradasi = if (jeda) GradasiApi else GradasiToska,
+                        )
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
+                TombolBulat(Icons.Rounded.SkipNext, "Lewati", aktif = true) {
+                    if (fase == Fase.BERSIAP) mulaiKerja(idx) else selesaiLangkah(false)
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(cs.background).safeDrawingPadding()) {
         if (fase == Fase.SELESAI) {
             LayarSelesai(r, totalAktif, kkal, selesaiN, onTutup)
         } else {
@@ -277,89 +361,19 @@ fun PlayerScreen(r: Rencana, onTutup: () -> Unit) {
                 total = r.langkah.size,
                 sisa = sisa,
                 jeda = jeda,
+                mendatar = mendatar,
                 onTambah = { sisa += 20f; totalFase += 20f },
                 onLewati = { mulaiKerja(idx) },
             )
+        } else if (mendatar) {
+            Row(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                bagianPeraga(Modifier.weight(1.1f).fillMaxHeight().padding(bottom = 12.dp))
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { bagianKendali() }
+            }
         } else {
-        // Bersiap / kerja
-        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
-            // gerakan per detik yang dua sisi: peraga ikut berganti sisi bersama aba-aba suara
-            val perSisi = langkah.g.detik && langkah.g.sisi
-            val sisi = if (!perSisi) 0 else if (fase == Fase.KERJA && sisa <= totalFase / 2f) 2 else 1
-            PeragaBerkendali(langkah.g, kendali, Modifier.fillMaxSize(), jalan = !jeda, sisi = sisi)
-            if (fase == Fase.BERSIAP) {
-                Row(
-                    Modifier.align(Alignment.TopStart).padding(12.dp)
-                        .clip(CircleShape).background(Color.Black.copy(alpha = 0.55f))
-                        .padding(horizontal = 18.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("BERSIAP", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                    Spacer(Modifier.width(12.dp))
-                    Text("${ceil(sisa).toInt().coerceAtLeast(0)}", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black)
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        Tengah {
-            Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(langkah.g.nama, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-                val ket = buildString {
-                    if (langkah.totalPutaran > 1) append("Putaran ${langkah.putaran} dari ${langkah.totalPutaran} · ")
-                    append(Isi.namaKategori(langkah.g.kat))
-                }
-                Text(ket, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
-                Spacer(Modifier.height(6.dp))
-                if (langkah.g.detik && fase == Fase.KERJA) {
-                    Text(jamMenit(ceil(sisa).toInt()), fontSize = 64.sp, fontWeight = FontWeight.Black, color = cs.onBackground)
-                    if (langkah.g.sisi) {
-                        Text(
-                            if (sisa > totalFase / 2f) "Sisi kanan" else "Sisi kiri",
-                            style = MaterialTheme.typography.titleMedium, color = cs.primary,
-                        )
-                    }
-                    LinearProgressIndicator(
-                        progress = { if (totalFase > 0f) (1f - sisa / totalFase).coerceIn(0f, 1f) else 0f },
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(8.dp).clip(CircleShape),
-                        color = cs.primary, trackColor = cs.surfaceContainerHighest,
-                    )
-                } else {
-                    val teks = if (langkah.g.detik) jamMenit(lamaKerja(langkah)) else "x${langkah.n}"
-                    Text(teks, fontSize = 64.sp, fontWeight = FontWeight.Black, color = cs.onBackground)
-                    if (langkah.g.sisi) Text("tiap sisi", style = MaterialTheme.typography.titleMedium, color = cs.primary)
-                    if (fase == Fase.KERJA) {
-                        Text(
-                            "Waktu ${jamMenit(berjalan.toInt())}", style = MaterialTheme.typography.bodyMedium,
-                            color = cs.onSurfaceVariant,
-                        )
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TombolBulat(Icons.Rounded.SkipPrevious, "Sebelumnya", aktif = idx > 0 || fase == Fase.KERJA) {
-                        if (fase == Fase.KERJA && berjalan > 3f) mulaiKerja(idx) else mulaiKerja(idx - 1)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Box(Modifier.weight(1f)) {
-                        if (fase == Fase.KERJA && !langkah.g.detik) {
-                            TombolBesar("Selesai", ikon = Icons.Rounded.Check, onClick = { selesaiLangkah(true) })
-                        } else {
-                            TombolBesar(
-                                if (jeda) "Lanjut" else "Jeda",
-                                ikon = if (jeda) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                                onClick = { jeda = !jeda; if (jeda) pemandu.diam() },
-                                gradasi = if (jeda) GradasiApi else GradasiToska,
-                            )
-                        }
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    TombolBulat(Icons.Rounded.SkipNext, "Lewati", aktif = true) {
-                        if (fase == Fase.BERSIAP) mulaiKerja(idx) else selesaiLangkah(false)
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
-            }
-        }
+            bagianPeraga(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp))
+            Spacer(Modifier.height(12.dp))
+            Tengah { bagianKendali() }
         }
         }
     }
@@ -388,19 +402,23 @@ private fun LayarIstirahat(
     total: Int,
     sisa: Float,
     jeda: Boolean,
+    mendatar: Boolean,
     onTambah: () -> Unit,
     onLewati: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize()) {
-        Box(
-            Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp).clip(RoundedCornerShape(28.dp)).background(GradasiToska),
-            contentAlignment = Alignment.Center,
-        ) {
+    val panel: @Composable (Modifier) -> Unit = { m ->
+        Box(m.clip(RoundedCornerShape(28.dp)).background(GradasiToska), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("ISTIRAHAT", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 3.sp, fontSize = 20.sp)
-                Text(jamMenit(ceil(sisa).toInt()), color = Color.White, fontSize = 84.sp, fontWeight = FontWeight.Black)
-                Text("Tarik napas dalam-dalam, minum seteguk air", color = Color.White.copy(alpha = 0.9f))
+                Text(
+                    jamMenit(ceil(sisa).toInt()), color = Color.White, fontSize = if (mendatar) 64.sp else 84.sp,
+                    fontWeight = FontWeight.Black,
+                )
+                Text(
+                    "Tarik napas dalam-dalam, minum seteguk air", color = Color.White.copy(alpha = 0.9f),
+                    textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 12.dp),
+                )
                 Spacer(Modifier.height(18.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Box(
@@ -414,20 +432,31 @@ private fun LayarIstirahat(
                 }
             }
         }
-        Tengah {
-            Column(Modifier.padding(16.dp)) {
-                Text("Selanjutnya  $urutan/$total", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Peraga3D(langkah.g, Modifier.size(136.dp), jalan = !jeda, bisaDiputar = false, sudut = 20.dp)
-                    Spacer(Modifier.width(14.dp))
-                    Column {
-                        Text(langkah.g.nama, style = MaterialTheme.typography.titleLarge)
-                        Text(langkah.teksJumlah(), style = MaterialTheme.typography.titleMedium, color = cs.primary)
-                        Text(langkah.g.otot, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 2)
-                    }
+    }
+    val berikutnya: @Composable () -> Unit = {
+        Column(Modifier.padding(16.dp)) {
+            Text("Selanjutnya  $urutan/$total", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Peraga3D(langkah.g, Modifier.size(136.dp), jalan = !jeda, bisaDiputar = false, sudut = 20.dp)
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text(langkah.g.nama, style = MaterialTheme.typography.titleLarge)
+                    Text(langkah.teksJumlah(), style = MaterialTheme.typography.titleMedium, color = cs.primary)
+                    Text(langkah.g.otot, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 2)
                 }
             }
+        }
+    }
+    if (mendatar) {
+        Row(Modifier.fillMaxSize().padding(start = 16.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            panel(Modifier.weight(1f).fillMaxHeight())
+            Box(Modifier.weight(1f)) { berikutnya() }
+        }
+    } else {
+        Column(Modifier.fillMaxSize()) {
+            panel(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp))
+            Tengah { berikutnya() }
         }
     }
 }
