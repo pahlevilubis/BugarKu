@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#fff}</style><canvas id=c width=640 height=640></canvas>
+<script src=peraga.js></script>
+<script>
+const NAMA=['badan.vert','badan.frag','peta.vert','peta.frag','benda.vert','benda.frag','lantai.vert','lantai.frag','latar.vert','latar.frag'];
+const gb=u=>fetch(u).then(r=>r.blob()).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}));
+const ab=u=>fetch(u).then(r=>r.arrayBuffer());
+let L,G={};
+window.siap=(async()=>{const S={};for(const n of NAMA)S[n]=await fetch('shader/'+n).then(r=>r.text());L=new P3.Layar(document.getElementById('c'),S);
+ L.muatBenda(await ab('benda.bin'));
+ for(const [k,p] of [['wanita','f'],['pria','m']]){const t={badan:await gb(`tex/${p}_badan.webp`),badan_n:await gb(`tex/${p}_badan_n.webp`),kepala:await gb(`tex/${p}_kepala.webp`),kepala_n:await gb(`tex/${p}_kepala_n.webp`),badan_o:await gb(`tex/${p}_badan_o.webp`),kepala_o:await gb(`tex/${p}_kepala_o.webp`)};if(p==='f')t.rambut=await gb('tex/f_rambut.webp');L.muatModel(k,await ab(k+'.bin'),t);G[k]=P3.bacaGerak(await ab(`gerak_${k}.bin`));}
+ return Object.keys(G.wanita);})();
+window.render=(o)=>{const c=document.getElementById('c');if(o.w&&(c.width!==o.w||c.height!==o.h)){c.width=o.w;c.height=o.h;}const g=G[o.model][o.id];const ot=new Float32Array(16);for(const [i,v] of (o.otot||[]))ot[i]=v;
+ L.gambar({...o,gerak:g,pos:o.pos!==undefined?o.pos:(o.t||0)*g.nf,otot:ot});return c.toDataURL(o.png?'image/png':'image/jpeg',0.92);};
+</script>
