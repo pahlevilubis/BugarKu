@@ -26,8 +26,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.BugarKu">
 
+        <!-- configChanges: memutar HP tidak memulai ulang layar, jadi latihan yang sedang berjalan tidak hilang -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">

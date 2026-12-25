@@ -14,3 +14,9 @@ tools/__pycache__/
 *.jks
 key.properties
 .env
+
+# Hasil alat peraga 3D (aslinya ada di app/src/main/assets/peraga)
+tools/peraga3d/web/*.bin
+tools/peraga3d/web/tex/
+tools/peraga3d/web/mini/
+tools/peraga3d/__pycache__/

@@ -1,50 +1,40 @@
 package com.bugarku.app.data
 
 import android.content.Context
+import com.bugarku.app.peraga.Otot
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Satu gerakan latihan beserta data animasinya. */
+/** Satu gerakan latihan. Animasi 3D-nya ada di assets/peraga dengan id yang sama. */
 class Gerakan(
     val id: String,
     val nama: String,
     val kat: String,
+    /** Keterangan otot dalam kalimat, dipakai di daftar & pencarian. */
     val otot: String,
+    val utama: List<Otot>,
+    val pendukung: List<Otot>,
     val level: Int,
     val tipe: String,
     val n: Int,
     val sisi: Boolean,
+    /** Animasinya memperlihatkan kedua sisi: paruh pertama kanan, paruh kedua kiri. */
+    val gantian: Boolean,
     val met: Double,
     val ringan: Boolean,
-    val sorot: List<String>,
     val langkah: List<String>,
     val tips: List<String>,
     val salah: List<String>,
     val mudah: String,
-    val depan: Boolean,
-    val fps: Float,
-    val nf: Int,
-    val kotak: FloatArray,
-    val props: List<FloatArray>,
-    val ikon: Int,
-    /** nf frame × 17 titik × (x, y), koordinat dunia (y ke atas, lantai di 0). */
-    val frame: FloatArray,
 ) {
     val detik: Boolean get() = tipe == "detik"
 
-    /** Gerakan di lantai (tiduran/merangkak/plank) digambar dengan matras. */
-    val diLantai: Boolean by lazy {
-        val leherY0 = frame[1 * 2 + 1]
-        val leherYIkon = frame[ikon * TITIK * 2 + 1 * 2 + 1]
-        minOf(leherY0, leherYIkon) < 32f
-    }
-
-    companion object {
-        const val TITIK = 17
-    }
+    /** Kekuatan sorotan tiap kelompok otot untuk peraga 3D. */
+    val nilaiOtot: FloatArray by lazy { Otot.nilai(utama, pendukung) }
 }
 
-class ItemSesi(val g: String, val n: Int)
+/** [tetap] = jumlahnya dipilih sendiri oleh pengguna, jadi tidak disesuaikan lagi dengan level. */
+class ItemSesi(val g: String, val n: Int, val tetap: Boolean = false)
 
 class Sesi(
     val id: String,
@@ -55,7 +45,14 @@ class Sesi(
     val putaran: Int,
     val istirahat: Int,
     val item: List<ItemSesi>,
-)
+) {
+    /** Dibuat sendiri oleh pengguna. */
+    val saya: Boolean get() = kat == KAT_SAYA
+
+    companion object {
+        const val KAT_SAYA = "saya"
+    }
+}
 
 class HariProgram(val sesi: String, val kali: Double, val istirahat: String) {
     val libur: Boolean get() = sesi.isEmpty() || istirahat.isNotEmpty()
@@ -145,43 +142,38 @@ object Isi {
         siap = true
     }
 
-    private fun bacaGerakan(g: JSONObject): Gerakan {
-        val bagian = g.getString("f").split(' ')
-        val frame = FloatArray(bagian.size)
-        for (i in bagian.indices) frame[i] = bagian[i].toFloat()
-        val kt = g.getJSONArray("kotak")
-        val props = g.getJSONArray("props")
-        return Gerakan(
-            id = g.getString("id"),
-            nama = g.getString("nama"),
-            kat = g.getString("kat"),
-            otot = g.getString("otot"),
-            level = g.getInt("level"),
-            tipe = g.getString("tipe"),
-            n = g.getInt("n"),
-            sisi = g.optBoolean("sisi", false),
-            met = g.optDouble("met", 4.0),
-            ringan = g.optBoolean("ringan", false),
-            sorot = g.getJSONArray("sorot").teks(),
-            langkah = g.getJSONArray("langkah").teks(),
-            tips = g.getJSONArray("tips").teks(),
-            salah = g.getJSONArray("salah").teks(),
-            mudah = g.optString("mudah", ""),
-            depan = g.optString("tampak") == "depan",
-            fps = g.getDouble("fps").toFloat(),
-            nf = g.getInt("nf"),
-            kotak = FloatArray(4) { kt.getDouble(it).toFloat() },
-            props = (0 until props.length()).map { i ->
-                val p = props.getJSONArray(i)
-                FloatArray(4) { p.getDouble(it).toFloat() }
-            },
-            ikon = g.optInt("ikon", 0),
-            frame = frame,
-        )
-    }
+    private fun bacaGerakan(g: JSONObject): Gerakan = Gerakan(
+        id = g.getString("id"),
+        nama = g.getString("nama"),
+        kat = g.getString("kat"),
+        otot = g.getString("otot"),
+        utama = g.getJSONArray("utama").teks().mapNotNull { Otot.dari(it) },
+        pendukung = g.getJSONArray("pendukung").teks().mapNotNull { Otot.dari(it) },
+        level = g.getInt("level"),
+        tipe = g.getString("tipe"),
+        n = g.getInt("n"),
+        sisi = g.optBoolean("sisi", false),
+        gantian = g.optBoolean("gantian", false),
+        met = g.optDouble("met", 4.0),
+        ringan = g.optBoolean("ringan", false),
+        langkah = g.getJSONArray("langkah").teks(),
+        tips = g.getJSONArray("tips").teks(),
+        salah = g.getJSONArray("salah").teks(),
+        mudah = g.optString("mudah", ""),
+    )
 
     fun gerakan(id: String): Gerakan? = petaGerakan[id]
-    fun sesi(id: String): Sesi? = petaSesi[id]
+    fun sesi(id: String): Sesi? = petaSesi[id] ?: Store.sesiSaya.firstOrNull { it.id == id }
+
+    /** Gerakan yang melatih [o]: yang utama dulu, lalu yang mendukung. */
+    fun untukOtot(o: Otot): List<Gerakan> =
+        gerakan.filter { o in it.utama } + gerakan.filter { o in it.pendukung }
+
+    /** Calon pengganti [g]: kategori sama dulu, diurutkan dari otot yang paling mirip. */
+    fun serupa(g: Gerakan): List<Gerakan> = gerakan.filter { it.id != g.id }.sortedByDescending { c ->
+        val otot = c.utama.count { it in g.utama } * 4 + c.utama.count { it in g.pendukung } + c.pendukung.count { it in g.utama }
+        (if (c.kat == g.kat) 100 else 0) + otot * 3 - kotlin.math.abs(c.level - g.level)
+    }
     fun program(id: String): Program? = program.firstOrNull { it.id == id }
     fun artikel(id: String): Artikel? = artikel.firstOrNull { it.id == id }
     fun namaKategori(id: String): String = kategori.firstOrNull { it.id == id }?.nama ?: id

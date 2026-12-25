@@ -1,23 +1,51 @@
-"""Cek bugarku.json sebelum build: JSON valid, data animasi utuh, semua rujukan ada."""
+"""Cek data sebelum build: JSON valid, semua rujukan ada, dan tiap gerakan punya animasi 3D + gambar kecil."""
 import json
+import os
+import struct
 import sys
-
-TITIK = 17
 
 path = sys.argv[1] if len(sys.argv) > 1 else "app/src/main/assets/bugarku.json"
 with open(path, encoding="utf-8") as f:
     d = json.load(f)
+aset = os.path.join(os.path.dirname(path), "peraga")
+OTOT = {"dada", "bahu", "bisep", "trisep", "lengan_bawah", "perut", "oblik", "punggung_atas", "punggung_bawah",
+        "bokong", "paha_depan", "paha_belakang", "betis", "leher", "paha_dalam"}
+
+
+def baca_gerak(nama):
+    """id gerakan -> banyak frame, sambil memastikan ukuran berkas pas"""
+    b = open(os.path.join(aset, nama), "rb").read()
+    assert b[:4] == b"BPG1", nama
+    n, tulang = struct.unpack_from("<II", b, 4)
+    o, hasil = 12, {}
+    genap = lambda x: (x + 3) & ~3
+    for _ in range(n):
+        pj = b[o]
+        gid = b[o + 1:o + 1 + pj].decode()
+        o = genap(o + 1 + pj)
+        nf, fps, nb, na = struct.unpack_from("<HHHH", b, o)
+        o += 8 + 32 + nb * 52 + genap(tulang) + genap(nf * 6) + (tulang - na) * 8 + nf * na * 8
+        assert nf >= 2 and fps > 0, gid
+        hasil[gid] = nf
+    assert o == len(b), f"{nama}: ukuran tidak pas {o} != {len(b)}"
+    return hasil
+
+
+animasi = {k: baca_gerak(f"gerak_{k}.bin") for k in ("wanita", "pria")}
 
 kat = {k["id"] for k in d["kategori"]}
 gid = set()
 for g in d["gerakan"]:
-    for kunci in ("id", "nama", "kat", "otot", "tipe", "n", "langkah", "f", "nf", "kotak", "fps"):
+    for kunci in ("id", "nama", "kat", "otot", "tipe", "n", "langkah", "utama", "pendukung"):
         assert kunci in g, f"{g.get('id')}: kunci {kunci} tidak ada"
     assert g["kat"] in kat, g["id"]
-    angka = g["f"].split(" ")
-    assert len(angka) == g["nf"] * TITIK * 2, f"{g['id']}: jumlah angka frame tidak cocok"
-    [float(a) for a in angka]
-    assert 0 <= g["ikon"] < g["nf"], g["id"]
+    assert g["utama"] and set(g["utama"] + g["pendukung"]) <= OTOT, g["id"]
+    assert not set(g["utama"]) & set(g["pendukung"]), g["id"]
+    for k, awal in (("wanita", "w"), ("pria", "p")):
+        assert g["id"] in animasi[k], f"animasi {k} tidak ada: {g['id']}"
+        assert os.path.getsize(os.path.join(aset, "mini", f"{awal}_{g['id']}.webp")) > 500, g["id"]
+    if g["gantian"]:
+        assert animasi["wanita"][g["id"]] % 2 == 0, f"{g['id']}: frame harus genap supaya bisa dibagi kanan/kiri"
     gid.add(g["id"])
 
 sid = set()
@@ -35,4 +63,5 @@ for a in d["artikel"]:
     for b in a["isi"]:
         assert b["t"] in ("h", "p", "d", "c"), a["id"]
 
-print(f"OK: {len(gid)} gerakan, {len(sid)} sesi, {len(d['program'])} program, {len(d['artikel'])} artikel, {len(d['tips'])} tips")
+print(f"OK: {len(gid)} gerakan (animasi 3D lengkap), {len(sid)} sesi, {len(d['program'])} program, "
+      f"{len(d['artikel'])} artikel, {len(d['tips'])} tips")
