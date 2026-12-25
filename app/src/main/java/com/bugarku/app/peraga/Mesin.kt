@@ -147,7 +147,7 @@ object Mesin {
                 return@postDelayed
             }
             try {
-                penggambar = Penggambar(app.assets, adaMsaa()).also { it.siapkan(model) }
+                penggambar = Penggambar(app.assets).also { it.siapkan(model) }
             } catch (e: Throwable) {
                 Log.e(TAG, "Gagal memuat peraga", e)
                 penggambar = null
@@ -240,7 +240,7 @@ object Mesin {
             periksaKonteks()
             return
         }
-        val p = penggambar ?: Penggambar(app.assets, adaMsaa()).also { penggambar = it }
+        val p = penggambar ?: Penggambar(app.assets).also { penggambar = it }
         val uk = IntArray(2)
         EGL14.eglQuerySurface(layar, s, EGL14.EGL_WIDTH, uk, 0)
         EGL14.eglQuerySurface(layar, s, EGL14.EGL_HEIGHT, uk, 1)
@@ -279,12 +279,6 @@ object Mesin {
         konteks = EGL14.EGL_NO_CONTEXT
         siapkan()
         aktif.forEach { it.kotor = true }
-    }
-
-    private fun adaMsaa(): Boolean {
-        val n = IntArray(1)
-        EGL14.eglGetConfigAttrib(layar, susunan, EGL14.EGL_SAMPLES, n, 0)
-        return n[0] > 1
     }
 
     private fun siapkan(): Boolean {

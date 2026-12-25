@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.opengl.GLES20
 import android.opengl.GLES30
 import android.opengl.GLUtils
+import android.util.Log
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
@@ -192,10 +193,11 @@ private class Program(vert: String, frag: String) {
  * Penggambar peraga 3D dengan OpenGL ES 3.0. Semua fungsi harus dipanggil dari utas GL
  * dengan konteks yang sedang aktif. Shader-nya ada di assets/peraga/shader.
  */
-internal class Penggambar(private val aset: AssetManager, msaaLayar: Boolean) {
+internal class Penggambar(private val aset: AssetManager) {
     /** Penghalus tepi buatan sendiri, dipakai kalau layar HP tidak menyediakannya. */
-    private val penghalus = if (msaaLayar) null else Penghalus()
-    private val contoh = if (msaaLayar) 4 else penghalus?.contoh ?: 0
+    private var penghalus: Penghalus? = null
+    /** Banyak contoh per piksel; -1 = belum diperiksa. */
+    private var contoh = -1
 
     private val badan = Program(teks("badan.vert"), teks("badan.frag"))
     private val peta = Program(teks("peta.vert"), teks("peta.frag"))
@@ -396,10 +398,20 @@ internal class Penggambar(private val aset: AssetManager, msaaLayar: Boolean) {
         )
     }
 
+    /** Tanya langsung ke layar yang sedang aktif, karena ada HP yang mengaku bisa padahal tidak. */
+    private fun periksaPenghalus() {
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
+        val n = IntArray(1)
+        GLES20.glGetIntegerv(GLES20.GL_SAMPLES, n, 0)
+        contoh = if (n[0] > 1) n[0] else Penghalus().also { penghalus = it }.contoh
+        Log.i("Peraga3D", "${GLES20.glGetString(GLES20.GL_RENDERER)}, contoh layar ${n[0]}, dipakai $contoh")
+    }
+
     private class BendaSiap(val gl: BendaGl, val id: Int, val m: FloatArray)
 
     fun gambar(o: Adegan, lebar: Int, tinggiLayar: Int) {
         val g = o.gerak ?: return
+        if (contoh < 0) periksaPenghalus()
         val m = muatModel(o.model)
         val kam = g.kam
         pose.hitung(m.data, g, o.pos, tulang)
