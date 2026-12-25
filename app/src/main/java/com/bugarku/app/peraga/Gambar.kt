@@ -23,7 +23,6 @@ private const val MESH_MATRAS = 0
 private const val MESH_DINDING = 2
 private const val MESH_BOTOL = 3
 private const val FOV = 24f
-private const val UJI_PENGHALUS = true // sementara, hanya untuk uji
 
 /** Yang harus digambar pada satu frame. */
 internal class Adegan {
@@ -123,8 +122,9 @@ private class Penghalus {
         contoh = min(4, n[0])
     }
 
+    /** Nomor bidang gambar untuk ukuran ini, atau -1 kalau HP tidak sanggup. */
     fun siapkan(w: Int, h: Int): Int {
-        if (contoh < 2) return 0
+        if (contoh < 2) return -1
         if (fb != 0 && w == lebar && h == tinggi) return fb
         val a = IntArray(2)
         if (fb != 0) {
@@ -143,15 +143,13 @@ private class Penghalus {
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fb)
         GLES20.glFramebufferRenderbuffer(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_RENDERBUFFER, warna)
         GLES20.glFramebufferRenderbuffer(GLES20.GL_FRAMEBUFFER, GLES20.GL_DEPTH_ATTACHMENT, GLES20.GL_RENDERBUFFER, dalam)
-        val s = GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER)
-        check(s == GLES20.GL_FRAMEBUFFER_COMPLETE) { "Penghalus tepi gagal: $s" }
+        if (GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER) != GLES20.GL_FRAMEBUFFER_COMPLETE) return -1
         lebar = w
         tinggi = h
         return fb
     }
 
     fun salinKeLayar() {
-        if (contoh < 2) return
         GLES20.glBindFramebuffer(GLES30.GL_READ_FRAMEBUFFER, fb)
         GLES20.glBindFramebuffer(GLES30.GL_DRAW_FRAMEBUFFER, 0)
         GLES30.glBlitFramebuffer(0, 0, lebar, tinggi, 0, 0, lebar, tinggi, GLES20.GL_COLOR_BUFFER_BIT, GLES20.GL_NEAREST)
@@ -198,6 +196,7 @@ private class Program(vert: String, frag: String) {
 internal class Penggambar(private val aset: AssetManager) {
     /** Penghalus tepi buatan sendiri, dipakai kalau layar HP tidak menyediakannya. */
     private var penghalus: Penghalus? = null
+    private var penghalusTeruji = false
     /** Banyak contoh per piksel; -1 = belum diperiksa. */
     private var contoh = -1
 
@@ -404,7 +403,7 @@ internal class Penggambar(private val aset: AssetManager) {
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
         val n = IntArray(1)
         GLES20.glGetIntegerv(GLES20.GL_SAMPLES, n, 0)
-        contoh = if (n[0] > 1 && !UJI_PENGHALUS) n[0] else Penghalus().also { penghalus = it }.contoh
+        contoh = if (n[0] > 1) n[0] else Penghalus().also { penghalus = it }.contoh
         Log.i("Peraga3D", "${GLES20.glGetString(GLES20.GL_RENDERER)}, contoh layar ${n[0]}, dipakai $contoh")
     }
 
@@ -467,7 +466,12 @@ internal class Penggambar(private val aset: AssetManager) {
         kedalaman(fbTinggi, UKURAN_TINGGI, dariBawah, m, siap)
 
         // ── layar ──
-        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, penghalus?.siapkan(lebar, tinggiLayar) ?: 0)
+        var bidang = penghalus?.siapkan(lebar, tinggiLayar) ?: 0
+        if (bidang < 0) {
+            tanpaPenghalus()
+            bidang = 0
+        }
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, bidang)
         GLES20.glViewport(0, 0, lebar, tinggiLayar)
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
@@ -580,7 +584,19 @@ internal class Penggambar(private val aset: AssetManager) {
         }
         GLES20.glDisable(GLES20.GL_BLEND)
         GLES30.glBindVertexArray(0)
-        penghalus?.salinKeLayar()
+        penghalus?.let {
+            if (!penghalusTeruji) while (GLES20.glGetError() != GLES20.GL_NO_ERROR) Unit
+            it.salinKeLayar()
+            if (!penghalusTeruji && GLES20.glGetError() != GLES20.GL_NO_ERROR) tanpaPenghalus()
+            penghalusTeruji = true
+        }
+    }
+
+    /** Penghalus tepi tidak jalan di HP ini: gambar langsung ke layar mulai frame berikutnya. */
+    private fun tanpaPenghalus() {
+        Log.i("Peraga3D", "tanpa penghalus tepi")
+        penghalus = null
+        contoh = 0
     }
 
     private fun kedalaman(fb: Int, n: Int, vp: FloatArray, m: ModelGl, daftar: List<BendaSiap>) {

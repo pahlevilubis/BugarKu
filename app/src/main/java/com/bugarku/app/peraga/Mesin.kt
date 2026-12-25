@@ -304,7 +304,8 @@ object Mesin {
     }
 
     private fun pilihSusunan(): EGLConfig {
-        for (contoh in intArrayOf(4, 2, 0)) {
+        // penghalus tepi 4x dari layar kalau ada; kalau tidak, Penggambar memakai penghalusnya sendiri
+        for (contoh in intArrayOf(4, 0)) {
             val a = intArrayOf(
                 EGL14.EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
                 EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT,
