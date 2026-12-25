@@ -54,8 +54,15 @@ object Nav {
     }
 }
 
+/** Posisi di dalam sebuah sesi saat melihat detail gerakan (bisa maju/mundur). */
+class KonteksSesi(val sesiId: String, val kali: Double, indeks: Int) {
+    var indeks by mutableIntStateOf(indeks)
+}
+
 sealed interface Layar {
-    data class DetailGerakan(val id: String) : Layar
+    class DetailGerakan(val id: String, val konteks: KonteksSesi? = null) : Layar
+    /** Pilih gerakan untuk sebuah sesi: [ganti] = urutan yang diganti, null = menambah. */
+    class PilihGerakan(val sesiId: String, val ganti: Int?) : Layar
     data class DetailSesi(val sesiId: String, val programId: String? = null, val hari: Int? = null) : Layar
     data class DetailProgram(val id: String) : Layar
     class Main(val rencana: Rencana) : Layar
@@ -100,7 +107,7 @@ fun BugarRoot() {
 
     val aksi = remember {
         Aksi(
-            buka = { tumpukan.add(it) },
+            buka = { penyimpan.removeState("layar${tumpukan.size + 1}"); tumpukan.add(it) },
             kembali = { if (tumpukan.isNotEmpty()) tumpukan.removeAt(tumpukan.lastIndex) },
             keTab = { tumpukan.clear(); tab = it },
         )
@@ -135,61 +142,72 @@ fun BugarRoot() {
     BackHandler(enabled = tumpukan.isNotEmpty() && tumpukan.last() !is Layar.Main) { aksi.kembali() }
     BackHandler(enabled = tumpukan.isEmpty() && tab != 0) { tab = 0 }
 
-    when (val atas = tumpukan.lastOrNull()) {
-        is Layar.DetailGerakan -> GerakanScreen(atas.id, aksi)
-        is Layar.DetailSesi -> SesiScreen(atas.sesiId, atas.programId, atas.hari, aksi)
-        is Layar.DetailProgram -> ProgramScreen(atas.id, aksi)
-        is Layar.Main -> PlayerScreen(atas.rencana, onTutup = aksi.kembali)
-        is Layar.Baca -> BacaScreen(atas.id, aksi)
-        Layar.Tentang -> TentangScreen(aksi)
-        null -> {
-            val isiTab: @Composable () -> Unit = {
-                penyimpan.SaveableStateProvider("tab$tab") {
-                    when (tab) {
-                        0 -> HomeScreen(aksi)
-                        1 -> LatihanScreen(aksi)
-                        2 -> ProgresScreen(aksi)
-                        3 -> PanduanScreen(aksi)
-                        else -> SettingsScreen(aksi)
-                    }
+    val atas = tumpukan.lastOrNull()
+    if (atas != null) {
+        // posisi gulir dan pilihan di layar bawahnya tetap diingat saat kembali
+        penyimpan.SaveableStateProvider("layar${tumpukan.size}") {
+            when (atas) {
+                is Layar.DetailGerakan -> GerakanScreen(atas.id, atas.konteks, aksi)
+                is Layar.PilihGerakan -> PilihGerakanScreen(atas.sesiId, atas.ganti, aksi)
+                is Layar.DetailSesi -> SesiScreen(atas.sesiId, atas.programId, atas.hari, aksi)
+                is Layar.DetailProgram -> ProgramScreen(atas.id, aksi)
+                is Layar.Main -> PlayerScreen(atas.rencana, onTutup = aksi.kembali)
+                is Layar.Baca -> BacaScreen(atas.id, aksi)
+                Layar.Tentang -> TentangScreen(aksi)
+            }
+        }
+    } else {
+        LayarTab(tab, { tab = it }) {
+            penyimpan.SaveableStateProvider("tab$tab") {
+                when (tab) {
+                    0 -> HomeScreen(aksi)
+                    1 -> LatihanScreen(aksi)
+                    2 -> ProgresScreen(aksi)
+                    3 -> PanduanScreen(aksi)
+                    else -> SettingsScreen(aksi)
                 }
             }
-            if (layarLebar()) {
-                Scaffold(containerColor = MaterialTheme.colorScheme.background) { pad ->
-                    Row(Modifier.fillMaxSize().padding(pad)) {
-                        NavigationRail(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            windowInsets = WindowInsets(0, 0, 0, 0),
-                        ) {
-                            Spacer(Modifier.weight(1f))
-                            TABS.forEachIndexed { i, t ->
-                                NavigationRailItem(
-                                    selected = tab == i, onClick = { tab = i },
-                                    icon = { Icon(t.ikon, null) }, label = { Text(t.label) },
-                                )
-                            }
-                            Spacer(Modifier.weight(1f))
-                        }
-                        Box(Modifier.weight(1f).fillMaxHeight()) { isiTab() }
+        }
+    }
+}
+
+/** Kerangka lima tab: menu di bawah (HP) atau di samping (tablet). */
+@Composable
+private fun LayarTab(tab: Int, onTab: (Int) -> Unit, isi: @Composable () -> Unit) {
+    if (layarLebar()) {
+        Scaffold(containerColor = MaterialTheme.colorScheme.background) { pad ->
+            Row(Modifier.fillMaxSize().padding(pad)) {
+                NavigationRail(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    windowInsets = WindowInsets(0, 0, 0, 0),
+                ) {
+                    Spacer(Modifier.weight(1f))
+                    TABS.forEachIndexed { i, t ->
+                        NavigationRailItem(
+                            selected = tab == i, onClick = { onTab(i) },
+                            icon = { Icon(t.ikon, null) }, label = { Text(t.label) },
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                }
+                Box(Modifier.weight(1f).fillMaxHeight()) { isi() }
+            }
+        }
+    } else {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                    TABS.forEachIndexed { i, t ->
+                        NavigationBarItem(
+                            selected = tab == i, onClick = { onTab(i) },
+                            icon = { Icon(t.ikon, null) }, label = { Text(t.label, maxLines = 1) },
+                        )
                     }
                 }
-            } else {
-                Scaffold(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    bottomBar = {
-                        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                            TABS.forEachIndexed { i, t ->
-                                NavigationBarItem(
-                                    selected = tab == i, onClick = { tab = i },
-                                    icon = { Icon(t.ikon, null) }, label = { Text(t.label, maxLines = 1) },
-                                )
-                            }
-                        }
-                    },
-                ) { pad ->
-                    Box(Modifier.fillMaxSize().padding(pad)) { isiTab() }
-                }
-            }
+            },
+        ) { pad ->
+            Box(Modifier.fillMaxSize().padding(pad)) { isi() }
         }
     }
 }

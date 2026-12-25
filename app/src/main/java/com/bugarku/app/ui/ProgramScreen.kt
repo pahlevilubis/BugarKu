@@ -75,7 +75,7 @@ fun ProgramScreen(id: String, aksi: Aksi) {
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Figur(contoh, Modifier.fillMaxWidth().height(200.dp), animasi = true, sudut = 26.dp)
+                    Peraga3D(contoh, Modifier.fillMaxWidth().height(220.dp), sudut = 26.dp)
                     Text(p.judul, style = MaterialTheme.typography.headlineMedium)
                     Text(p.ringkas, style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
                     Kartu(warna = cs.primaryContainer) {

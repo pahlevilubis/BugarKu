@@ -106,7 +106,7 @@ def _(r,P):
     f=[(p,abs(np.linalg.norm(S-Ry(p)@shoulder(r)-an)-Lk)) for p in np.linspace(105,170,261)]; phi=min(f,key=lambda q:q[1])[0]
     R=Ry(phi); pel=S-R@shoulder(r)
     return dict(pel=pel,Rp=R,Rd=R,Rk=R@Ry(18+6*d),kaki=kaki_jinjit(r,42,.9),lengan={c:telapak_tangan(r,c,T0[0],r.bahu[1]+5,yaw=-4,kutub=V(-.5,.9*t,.5)) for c,t in SISI.items()})
-@gerak('putar_lengan',[dict(dur=0,a=-90),dict(dur=2.0,a=270)],(-48,7),lurus=True,fps=20)
+@gerak('putar_lengan',[K(2.3,.05,a=270),K(2.3,.05,a=-90)],(-48,7),fps=20)   # sekali putar ke depan, sekali ke belakang
 def _(r,P):
     a=float(P['a']); P_=berdiri(r,lebar=4)
     for c in 'LR':

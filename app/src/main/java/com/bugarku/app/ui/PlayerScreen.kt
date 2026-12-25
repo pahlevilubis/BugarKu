@@ -105,6 +105,8 @@ fun PlayerScreen(r: Rencana, onTutup: () -> Unit) {
     var tersimpan by remember { mutableStateOf(false) }
 
     val langkah = r.langkah[idx.coerceIn(0, r.langkah.lastIndex)]
+    val kendali = rememberKendali()
+    LaunchedEffect(langkah.g.id) { kendali.kembalikan() }
 
     fun mulaiKerja(i: Int) {
         idx = i.coerceIn(0, r.langkah.lastIndex)
@@ -281,16 +283,20 @@ fun PlayerScreen(r: Rencana, onTutup: () -> Unit) {
         } else {
         // Bersiap / kerja
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
-            Figur(langkah.g, Modifier.fillMaxSize(), animasi = true, jalan = !jeda, sudut = 28.dp)
+            // gerakan per detik yang dua sisi: peraga ikut berganti sisi bersama aba-aba suara
+            val perSisi = langkah.g.detik && langkah.g.sisi
+            val sisi = if (!perSisi) 0 else if (fase == Fase.KERJA && sisa <= totalFase / 2f) 2 else 1
+            PeragaBerkendali(langkah.g, kendali, Modifier.fillMaxSize(), jalan = !jeda, sisi = sisi)
             if (fase == Fase.BERSIAP) {
-                Column(
-                    Modifier.align(Alignment.TopCenter).padding(top = 16.dp)
-                        .clip(RoundedCornerShape(18.dp)).background(Color.Black.copy(alpha = 0.55f))
-                        .padding(horizontal = 22.dp, vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                Row(
+                    Modifier.align(Alignment.TopStart).padding(12.dp)
+                        .clip(CircleShape).background(Color.Black.copy(alpha = 0.55f))
+                        .padding(horizontal = 18.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text("BERSIAP", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                    Text("${ceil(sisa).toInt().coerceAtLeast(0)}", color = Color.White, fontSize = 44.sp, fontWeight = FontWeight.Black)
+                    Spacer(Modifier.width(12.dp))
+                    Text("${ceil(sisa).toInt().coerceAtLeast(0)}", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black)
                 }
             }
         }
@@ -413,7 +419,7 @@ private fun LayarIstirahat(
                 Text("Selanjutnya  $urutan/$total", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Figur(langkah.g, Modifier.size(110.dp), animasi = true, jalan = !jeda, sudut = 20.dp)
+                    Peraga3D(langkah.g, Modifier.size(136.dp), jalan = !jeda, bisaDiputar = false, sudut = 20.dp)
                     Spacer(Modifier.width(14.dp))
                     Column {
                         Text(langkah.g.nama, style = MaterialTheme.typography.titleLarge)

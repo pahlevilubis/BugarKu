@@ -94,7 +94,7 @@ fun HomeScreen(aksi: Aksi) {
                         }
                         .padding(10.dp)
                 ) {
-                    Figur(contoh, Modifier.fillMaxWidth().aspectRatio(1.15f), animasi = false, sorot = false, sudut = 16.dp)
+                    GambarGerakan(contoh.id, Modifier.fillMaxWidth().aspectRatio(1.15f), sudut = 16.dp)
                     Spacer(Modifier.height(8.dp))
                     Text(k.nama, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val s = Isi.sesiUntuk(k.id, Store.level)
@@ -183,7 +183,7 @@ private fun KartuProgram(aksi: Aksi) {
         val unggulan = Isi.program("perut_28") ?: return
         Kartu(onClick = { aksi.buka(Layar.DetailProgram(unggulan.id)) }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Figur(Isi.gerakan("mountain_climber") ?: Isi.gerakan.first(), Modifier.size(84.dp), animasi = false, sudut = 18.dp)
+                GambarGerakan("mountain_climber", Modifier.size(84.dp), sudut = 18.dp)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Lencana("Program 28 hari")

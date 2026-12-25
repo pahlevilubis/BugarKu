@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.bugarku.app.notif.Pengingat
@@ -66,6 +67,13 @@ object Store {
     var tema by mutableStateOf("terang")
         private set
 
+    /** Peraga 3D ditampilkan dalam mode otot (terakhir dipilih). */
+    var modeOtot by mutableStateOf(false)
+        private set
+    /** Pengguna sudah pernah memutar peraga, petunjuknya tidak perlu lagi. */
+    var tahuPutar = false
+        private set
+
     // ── Pengingat ──
     var olahragaAktif by mutableStateOf(true)
         private set
@@ -98,6 +106,14 @@ object Store {
     var programSelesai by mutableStateOf(setOf<String>())
         private set
 
+    // ── Susunan latihan yang diubah pengguna ──
+    /** id sesi bawaan -> isi yang sudah diubah. */
+    private val ubahanSesi = mutableStateMapOf<String, List<ItemSesi>>()
+    /** Sesi buatan sendiri. */
+    val sesiSaya = mutableStateListOf<Sesi>()
+    /** id gerakan -> jumlah pilihan sendiri (di halaman gerakan). */
+    private val jumlahSendiri = mutableStateMapOf<String, Int>()
+
     // ── Catatan ──
     val riwayat = mutableStateListOf<Catatan>()
     val ukur = mutableStateListOf<Ukur>()
@@ -118,6 +134,8 @@ object Store {
         istirahat = sp.getInt("istirahat", 20)
         bersiap = sp.getInt("bersiap", 10)
         tema = sp.getString("tema", "terang") ?: "terang"
+        modeOtot = sp.getBoolean("modeOtot", false)
+        tahuPutar = sp.getBoolean("tahuPutar", false)
         olahragaAktif = sp.getBoolean("olahragaAktif", true)
         olahragaJam = sp.getInt("olahragaJam", 6 * 60)
         olahragaHari = sp.getInt("olahragaHari", 0b0111111)
@@ -132,6 +150,7 @@ object Store {
         minumSelesai = sp.getInt("minumSelesai", 21 * 60)
         programAktif = sp.getString("programAktif", "") ?: ""
         programSelesai = sp.getStringSet("programSelesai", emptySet())?.toSet() ?: emptySet()
+        bacaSusunan()
         bacaRiwayat()
         bacaUkur()
         siap = true
@@ -149,6 +168,8 @@ object Store {
     fun aturGetar(v: Boolean) { getar = v; sp.edit().putBoolean("getar", v).apply() }
     fun aturIstirahat(v: Int) { istirahat = v; sp.edit().putInt("istirahat", v).apply() }
     fun aturBersiap(v: Int) { bersiap = v; sp.edit().putInt("bersiap", v).apply() }
+    fun aturModeOtot(v: Boolean) { modeOtot = v; sp.edit().putBoolean("modeOtot", v).apply() }
+    fun sudahTahuPutar() { if (!tahuPutar) { tahuPutar = true; sp.edit().putBoolean("tahuPutar", true).apply() } }
     fun aturTema(v: String) { tema = v; sp.edit().putString("tema", v).apply() }
 
     // ── Pengingat ──
@@ -197,6 +218,104 @@ object Store {
     fun ulangProgram(programId: String) {
         programSelesai = programSelesai.filterNot { it.startsWith("$programId:") }.toSet()
         sp.edit().putStringSet("programSelesai", programSelesai.toSet()).apply()
+    }
+
+    // ── Susunan latihan ──
+    /** Isi sesi yang dipakai sekarang (bawaan atau hasil ubahan). */
+    fun isiSesi(s: Sesi): List<ItemSesi> = ubahanSesi[s.id] ?: s.item
+
+    fun sesiDiubah(s: Sesi): Boolean = s.id in ubahanSesi
+
+    fun ubahSesi(s: Sesi, isi: List<ItemSesi>) {
+        if (s.saya) {
+            gantiSesiSaya(Sesi(s.id, s.judul, s.ringkas, s.kat, s.level, s.putaran, s.istirahat, isi))
+        } else {
+            ubahanSesi[s.id] = isi
+            simpanSusunan()
+        }
+    }
+
+    fun pulihkanSesi(s: Sesi) {
+        ubahanSesi.remove(s.id)
+        simpanSusunan()
+    }
+
+    fun buatSesiSaya(): Sesi {
+        var no = sesiSaya.size + 1
+        while (sesiSaya.any { it.judul == "Latihanku $no" }) no++
+        val s = Sesi("saya_" + System.currentTimeMillis(), "Latihanku $no", "Susunan latihan buatan sendiri.", Sesi.KAT_SAYA, 1, 2, 0, emptyList())
+        sesiSaya.add(s)
+        simpanSusunan()
+        return s
+    }
+
+    /** Ubah nama atau banyak putaran sesi buatan sendiri. */
+    fun aturSesiSaya(id: String, judul: String? = null, putaran: Int? = null) {
+        val s = sesiSaya.firstOrNull { it.id == id } ?: return
+        gantiSesiSaya(Sesi(s.id, judul ?: s.judul, s.ringkas, s.kat, s.level, putaran ?: s.putaran, s.istirahat, s.item))
+    }
+
+    fun hapusSesiSaya(id: String) {
+        sesiSaya.removeAll { it.id == id }
+        simpanSusunan()
+    }
+
+    private fun gantiSesiSaya(baru: Sesi) {
+        val i = sesiSaya.indexOfFirst { it.id == baru.id }
+        if (i >= 0) sesiSaya[i] = baru
+        simpanSusunan()
+    }
+
+    /** Jumlah untuk mencoba satu gerakan; null = ikut level. */
+    fun jumlahGerakan(id: String): Int? = jumlahSendiri[id]
+
+    fun aturJumlahGerakan(id: String, n: Int?) {
+        if (n == null) jumlahSendiri.remove(id) else jumlahSendiri[id] = n
+        simpanSusunan()
+    }
+
+    private fun tulisIsi(isi: List<ItemSesi>): JSONArray {
+        val a = JSONArray()
+        isi.forEach { a.put(JSONObject().put("g", it.g).put("n", it.n).put("t", it.tetap)) }
+        return a
+    }
+
+    private fun bacaIsi(a: JSONArray): List<ItemSesi> = (0 until a.length()).map {
+        val o = a.getJSONObject(it)
+        ItemSesi(o.getString("g"), o.getInt("n"), o.optBoolean("t", false))
+    }
+
+    private fun simpanSusunan() {
+        val ubah = JSONObject()
+        ubahanSesi.forEach { (id, isi) -> ubah.put(id, tulisIsi(isi)) }
+        val saya = JSONArray()
+        sesiSaya.forEach { saya.put(JSONObject().put("id", it.id).put("j", it.judul).put("p", it.putaran).put("i", tulisIsi(it.item))) }
+        val jumlah = JSONObject()
+        jumlahSendiri.forEach { (id, n) -> jumlah.put(id, n) }
+        sp.edit().putString("susunan", JSONObject().put("ubah", ubah).put("saya", saya).put("jumlah", jumlah).toString()).apply()
+    }
+
+    private fun bacaSusunan() {
+        ubahanSesi.clear()
+        sesiSaya.clear()
+        jumlahSendiri.clear()
+        try {
+            val o = JSONObject(sp.getString("susunan", "{}") ?: "{}")
+            o.optJSONObject("ubah")?.let { u -> u.keys().forEach { ubahanSesi[it] = bacaIsi(u.getJSONArray(it)) } }
+            o.optJSONArray("saya")?.let { a ->
+                for (i in 0 until a.length()) {
+                    val s = a.getJSONObject(i)
+                    sesiSaya.add(
+                        Sesi(
+                            s.getString("id"), s.getString("j"), "Susunan latihan buatan sendiri.", Sesi.KAT_SAYA, 1,
+                            s.optInt("p", 2), 0, bacaIsi(s.getJSONArray("i")),
+                        )
+                    )
+                }
+            }
+            o.optJSONObject("jumlah")?.let { j -> j.keys().forEach { jumlahSendiri[it] = j.getInt(it) } }
+        } catch (_: Exception) {
+        }
     }
 
     // ── Riwayat latihan ──

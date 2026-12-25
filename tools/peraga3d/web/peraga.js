@@ -121,7 +121,7 @@ const P3 = (() => {
       const fov = 24 * D2R; const d = P3.jarak(ukur, yaw0, k[1] * D2R, fov, asp) / (o.zoom || 1); const cv = arah(yaw, el), mata = [pusat[0] + cv[0] * d, pusat[1] + cv[1] * d, pusat[2] + cv[2] * d];
       const VP = mul(persp(fov, asp, d * 0.2, d * 3 + 400), lihat(mata, pusat, [0, 0, 1]));
       let sisi = 1; for (const b of g.benda) if (b.mesh === 2 && b.m[0] * Math.cos(yaw0 + 40 * D2R) + b.m[4] * Math.sin(yaw0 + 40 * D2R) > -0.1) sisi = -1;
-      const yk = yaw0 + 0.55 * (yaw - yaw0); const kunci = arah(yk + sisi * 40 * D2R, 50 * D2R), isi = arah(yk - sisi * 65 * D2R, 25 * D2R), tepi = arah(yk + 180 * D2R, 35 * D2R);
+      const yk = yaw; const kunci = arah(yk + sisi * 40 * D2R, 50 * D2R), isi = arah(yk - sisi * 65 * D2R, 25 * D2R), tepi = arah(yk + 180 * D2R, 35 * D2R);
       const R = Math.hypot(...ukur) + 12; const CV = lihat([pusat[0] + kunci[0] * 400, pusat[1] + kunci[1] * 400, pusat[2] + kunci[2] * 400], pusat, [0, 0, 1]); const C = mul(orto(R, R, 400 - R * 1.6, 400 + R * 2.2), CV);
       const rt = Math.max(ukur[0], ukur[1]) + 40, zt = 80; const TV = lihat([pusat[0], pusat[1], -10], [pusat[0], pusat[1], 100], [0, 1, 0]); // dilihat dari bawah: kedalaman = tinggi titik terendah
       const TP = mul(orto(rt, rt, 10, 10 + zt), TV);

@@ -12,6 +12,7 @@ def hitung(r,g):
         if n>1 and b.get('dur',0)>0: seg.append((a,b,b['dur']))
     if not seg: seg=[(kunci[0],kunci[0],1.0)]
     tot=sum(s[2] for s in seg); fps=g.get('fps',15); nf=max(2,int(round(tot*fps))); Rs_=[];Ts=[]
+    if n==4 and [q.get('q') for q in kunci]==[0,1,0,-1]: nf+=nf%2   # bergantian sisi: paruh pertama kanan, paruh kedua kiri
     for i in range(nf):
         t=i/nf*tot
         for a,b,d in seg:

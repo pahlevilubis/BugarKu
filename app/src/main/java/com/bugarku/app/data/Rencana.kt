@@ -12,10 +12,12 @@ class Langkah(val g: Gerakan, val n: Int, val putaran: Int, val totalPutaran: In
             return if (g.detik) n * sisi else (n * detikPerRep(g) * sisi).roundToInt() + 3
         }
 
-    fun teksJumlah(): String {
-        val dasar = if (g.detik) jamMenit(n) else "x$n"
-        return if (g.sisi) "$dasar tiap sisi" else dasar
-    }
+    fun teksJumlah(): String = teksJumlah(g, n)
+}
+
+fun teksJumlah(g: Gerakan, n: Int): String {
+    val dasar = if (g.detik) jamMenit(n) else "x$n"
+    return if (g.sisi) "$dasar tiap sisi" else dasar
 }
 
 /** Rencana latihan yang siap dijalankan di layar latihan. */
@@ -58,6 +60,14 @@ fun jumlahUntuk(g: Gerakan, dasar: Int, level: Int, kali: Double): Int {
     }
 }
 
+/** Jumlah untuk satu isi sesi: pilihan pengguna dipakai apa adanya, selain itu mengikuti level. */
+fun jumlahItem(g: Gerakan, item: ItemSesi, level: Int, kali: Double): Int =
+    if (item.tetap) item.n else jumlahUntuk(g, item.n, level, kali)
+
+/** Naik/turunkan jumlah satu langkah (repetisi per 1, detik per 5). */
+fun geserJumlah(g: Gerakan, n: Int, arah: Int): Int =
+    if (g.detik) ((n / 5 + arah) * 5).coerceIn(5, 600) else (n + arah).coerceIn(1, 100)
+
 fun buatRencana(
     s: Sesi,
     level: Int,
@@ -67,16 +77,16 @@ fun buatRencana(
     hariKe: Int? = null,
 ): Rencana {
     val putaran = when {
-        s.kat == "regang" -> s.putaran
+        s.kat == "regang" || s.saya -> s.putaran
         level == 1 -> max(1, s.putaran - 1)
         level == 3 -> minOf(4, s.putaran + 1)
         else -> s.putaran
     }
     val daftar = ArrayList<Langkah>()
     for (p in 1..putaran) {
-        for (item in s.item) {
+        for (item in Store.isiSesi(s)) {
             val g = Isi.gerakan(item.g) ?: continue
-            daftar.add(Langkah(g, jumlahUntuk(g, item.n, level, kali), p, putaran))
+            daftar.add(Langkah(g, jumlahItem(g, item, level, kali), p, putaran))
         }
     }
     val istirahat = if (s.istirahat > 0) s.istirahat else istirahatBawaan
@@ -92,8 +102,8 @@ fun buatRencana(
 }
 
 /** Latihan satu gerakan saja (dari halaman detail gerakan). */
-fun rencanaSatu(g: Gerakan, level: Int): Rencana =
-    Rencana(g.nama, "", listOf(Langkah(g, jumlahUntuk(g, g.n, level, 1.0), 1, 1)), 0, 0)
+fun rencanaSatu(g: Gerakan, n: Int): Rencana =
+    Rencana(g.nama, "", listOf(Langkah(g, n, 1, 1)), 0, 0)
 
 fun jamMenit(detik: Int): String {
     val d = max(0, detik)

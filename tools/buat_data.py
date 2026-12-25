@@ -7,7 +7,6 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from pose import proses  # noqa: E402
 import gerakan as G  # noqa: E402
 import konten as K  # noqa: E402
 
@@ -23,14 +22,13 @@ def main():
         ids.add(g["id"])
         assert g["kat"] in dict(G.KATEGORI), g["id"]
         assert g["tipe"] in ("rep", "detik"), g["id"]
-        a = proses(g)
-        ikon = 0 if g.get("ikon_awal") else a["ikon"]
+        for o in g["utama"] + g["pendukung"]:
+            assert o in G.OTOT, f"{g['id']}: otot tidak dikenal {o}"
         daftar.append(dict(
-            id=g["id"], nama=g["nama"], kat=g["kat"], otot=g["otot"], level=g["level"], tipe=g["tipe"],
-            n=g["n"], sisi=bool(g.get("sisi", False)), met=g["met"], ringan=bool(g.get("ringan", False)),
-            sorot=g.get("sorot", []), langkah=g["langkah"], tips=g.get("tips", []), salah=g.get("salah", []),
-            mudah=g.get("mudah", ""), tampak=a["tampak"], fps=a["fps"], nf=a["nf"], kotak=a["kotak"],
-            props=a["props"], ikon=ikon, f=a["f"],
+            id=g["id"], nama=g["nama"], kat=g["kat"], otot=g["otot"], utama=g["utama"], pendukung=g["pendukung"],
+            level=g["level"], tipe=g["tipe"], n=g["n"], sisi=bool(g.get("sisi", False)), gantian=bool(g.get("gantian", False)),
+            met=g["met"], ringan=bool(g.get("ringan", False)), langkah=g["langkah"], tips=g.get("tips", []),
+            salah=g.get("salah", []), mudah=g.get("mudah", ""),
         ))
     sesi_ids = set()
     sesi = []
@@ -58,7 +56,7 @@ def main():
             isi.append(dict(t=jenis, v=nilai))
         artikel.append(dict(id=a["id"], judul=a["judul"], ringkas=a["ringkas"], ikon=a["ikon"], isi=isi))
     data = dict(
-        versi=1,
+        versi=2,
         kategori=[dict(id=i, nama=n) for i, n in G.KATEGORI],
         gerakan=daftar, sesi=sesi, program=program, artikel=artikel, tips=K.TIPS,
     )

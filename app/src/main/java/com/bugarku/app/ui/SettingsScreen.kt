@@ -66,6 +66,8 @@ import com.bugarku.app.notif.Pengingat
 
 private val NAMA_HARI = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
 
+const val VERSI = "2.0"
+
 fun teksJam(menit: Int): String = "%02d.%02d".format(menit / 60, menit % 60)
 
 @Composable
@@ -108,7 +110,6 @@ fun SettingsScreen(aksi: Aksi) {
                 Text("Peraga gerakan", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val contoh = Isi.gerakan("jalan_di_tempat") ?: Isi.gerakan.first()
                     listOf(true to "Wanita", false to "Pria").forEach { (wanita, label) ->
                         val dipilih = Store.peragaWanita == wanita
                         Column(
@@ -124,7 +125,7 @@ fun SettingsScreen(aksi: Aksi) {
                                 .padding(8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            PratinjauPeraga(contoh, wanita)
+                            GambarPeraga(wanita, Modifier.fillMaxWidth().height(190.dp))
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 label, style = MaterialTheme.typography.titleMedium,
@@ -243,7 +244,7 @@ fun SettingsScreen(aksi: Aksi) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Tentang BugarKu", style = MaterialTheme.typography.titleMedium)
-                        Text("Versi 1.1 · by Pahlevi Lubis", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                        Text("Versi $VERSI · by Pahlevi Lubis", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
                     }
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null)
                 }
@@ -418,16 +419,16 @@ fun TentangScreen(aksi: Aksi) {
                     Text("B", color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.displaySmall)
                 }
                 Text("BugarKu", style = MaterialTheme.typography.headlineLarge)
-                Text("Versi 1.1 · by Pahlevi Lubis", style = MaterialTheme.typography.titleMedium, color = cs.primary)
+                Text("Versi $VERSI · by Pahlevi Lubis", style = MaterialTheme.typography.titleMedium, color = cs.primary)
                 Text(
                     "Latihan di rumah tanpa alat untuk badan atas, lengan, perut, kaki, kardio, dan peregangan — " +
-                        "lengkap dengan karakter bergerak, suara pemandu, program 28 hari, pengingat, dan panduan mengecilkan perut buncit.",
+                        "lengkap dengan peraga 3D yang bisa diputar, peta otot, suara pemandu, program 28 hari, pengingat, dan panduan mengecilkan perut buncit.",
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Kartu(warna = cs.surfaceContainerHigh) {
                     Text("Privasi", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Semua data (riwayat, berat, lingkar perut) hanya tersimpan di HP ini. BugarKu tidak memakai internet dan tidak mengirim data ke mana pun.",
+                        "Semua data (riwayat, berat, lingkar perut) hanya tersimpan di HP ini. BugarKu tidak memakai internet dan tidak mengirim data ke mana pun. Tombol \"Lihat contoh video\" membuka YouTube di luar aplikasi.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -447,6 +448,23 @@ fun TentangScreen(aksi: Aksi) {
                             "• Kementerian Kesehatan RI: Isi Piringku, batas konsumsi gula-garam-lemak, klasifikasi IMT dan obesitas sentral",
                         style = MaterialTheme.typography.bodyMedium,
                     )
+                }
+                Kartu(warna = cs.surfaceContainerHigh) {
+                    Text("Peraga 3D", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Model orangnya dari Microsoft Rocketbox (© 2020 Microsoft, lisensi MIT), dengan pakaian yang diwarnai ulang. " +
+                            "Gerakan, peta otot, dan benda-bendanya dibuat khusus untuk BugarKu.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    var lisensi by remember { mutableStateOf(false) }
+                    TextButton(onClick = { lisensi = !lisensi }) { Text(if (lisensi) "Tutup lisensi" else "Lihat lisensi") }
+                    if (lisensi) {
+                        val context = LocalContext.current
+                        val isi = remember {
+                            context.assets.open("peraga/LISENSI-ROCKETBOX.txt").bufferedReader().use { it.readText() }
+                        }
+                        Text(isi, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    }
                 }
                 Spacer(Modifier.height(20.dp))
             }

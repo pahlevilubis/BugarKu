@@ -11,6 +11,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import com.bugarku.app.data.Store
 import com.bugarku.app.notif.Pengingat
+import com.bugarku.app.peraga.Mesin
 import com.bugarku.app.ui.BugarRoot
 import com.bugarku.app.ui.BugarTheme
 import com.bugarku.app.ui.Nav
@@ -19,6 +20,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         bacaIntent(intent)
+        Mesin.panaskan(this, if (Store.peragaWanita) "wanita" else "pria")
         setContent {
             val gelap = when (Store.tema) {
                 "gelap" -> true
