@@ -35,6 +35,14 @@ import com.bugarku.app.data.jumlahUntuk
 import com.bugarku.app.data.teksJumlah
 import com.bugarku.app.peraga.Otot
 
+// urut dari atas ke bawah badan
+private val OTOT_DEPAN = listOf(
+    Otot.BAHU, Otot.DADA, Otot.BISEP, Otot.LENGAN_BAWAH, Otot.PERUT, Otot.OBLIK, Otot.PAHA_DALAM, Otot.PAHA_DEPAN,
+)
+private val OTOT_BELAKANG = listOf(
+    Otot.LEHER, Otot.PUNGGUNG_ATAS, Otot.TRISEP, Otot.PUNGGUNG_BAWAH, Otot.BOKONG, Otot.PAHA_BELAKANG, Otot.BETIS,
+)
+
 /** Peta otot: pilih otot, badannya berputar memperlihatkan letaknya, dan muncul gerakan yang melatihnya. */
 @Composable
 fun PetaOtot(aksi: Aksi) {
@@ -62,8 +70,8 @@ fun PetaOtot(aksi: Aksi) {
                 GERAK_DIAM, nilai, Modifier.fillMaxSize(),
                 kendali = kendali, modeOtot = true, geserTegak = true, sudut = 26.dp,
             )
-            KolomOtot("Depan", Otot.entries.filter { !it.belakang }, otot, Modifier.align(Alignment.CenterStart)) { kunci = it.kunci }
-            KolomOtot("Belakang", Otot.entries.filter { it.belakang }, otot, Modifier.align(Alignment.CenterEnd), kanan = true) { kunci = it.kunci }
+            KolomOtot("Depan", OTOT_DEPAN, otot, Modifier.align(Alignment.CenterStart)) { kunci = it.kunci }
+            KolomOtot("Belakang", OTOT_BELAKANG, otot, Modifier.align(Alignment.CenterEnd), kanan = true) { kunci = it.kunci }
         }
         LazyColumn(contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 24.dp)) {
             item(key = "judul") {
@@ -91,7 +99,7 @@ private fun KolomOtot(judul: String, daftar: List<Otot>, pilih: Otot, modifier: 
     val cs = MaterialTheme.colorScheme
     Column(
         modifier.padding(horizontal = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(5.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = if (kanan) Alignment.End else Alignment.Start,
     ) {
         Text(judul, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(horizontal = 6.dp))
@@ -99,11 +107,11 @@ private fun KolomOtot(judul: String, daftar: List<Otot>, pilih: Otot, modifier: 
             val aktif = o == pilih
             Text(
                 o.nama.substringBefore(" ("),
-                style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1,
                 color = if (aktif) cs.onPrimary else cs.onSurface,
                 modifier = Modifier.clip(CircleShape)
                     .background(if (aktif) cs.primary else cs.surfaceContainerLowest.copy(alpha = 0.82f))
-                    .clickable { onPilih(o) }.padding(horizontal = 12.dp, vertical = 7.dp),
+                    .clickable { onPilih(o) }.padding(horizontal = 11.dp, vertical = 8.dp),
             )
         }
     }

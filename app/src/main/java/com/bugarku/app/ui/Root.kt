@@ -26,6 +26,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -146,14 +147,17 @@ fun BugarRoot() {
     if (atas != null) {
         // posisi gulir dan pilihan di layar bawahnya tetap diingat saat kembali
         penyimpan.SaveableStateProvider("layar${tumpukan.size}") {
-            when (atas) {
-                is Layar.DetailGerakan -> GerakanScreen(atas.id, atas.konteks, aksi)
-                is Layar.PilihGerakan -> PilihGerakanScreen(atas.sesiId, atas.ganti, aksi)
-                is Layar.DetailSesi -> SesiScreen(atas.sesiId, atas.programId, atas.hari, aksi)
-                is Layar.DetailProgram -> ProgramScreen(atas.id, aksi)
-                is Layar.Main -> PlayerScreen(atas.rencana, onTutup = aksi.kembali)
-                is Layar.Baca -> BacaScreen(atas.id, aksi)
-                Layar.Tentang -> TentangScreen(aksi)
+            // Surface memberi warna teks yang benar di mode gelap
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                when (atas) {
+                    is Layar.DetailGerakan -> GerakanScreen(atas.id, atas.konteks, aksi)
+                    is Layar.PilihGerakan -> PilihGerakanScreen(atas.sesiId, atas.ganti, aksi)
+                    is Layar.DetailSesi -> SesiScreen(atas.sesiId, atas.programId, atas.hari, aksi)
+                    is Layar.DetailProgram -> ProgramScreen(atas.id, aksi)
+                    is Layar.Main -> PlayerScreen(atas.rencana, onTutup = aksi.kembali)
+                    is Layar.Baca -> BacaScreen(atas.id, aksi)
+                    Layar.Tentang -> TentangScreen(aksi)
+                }
             }
         }
     } else {

@@ -129,6 +129,12 @@ fun SesiScreen(sesiId: String, programId: String?, hari: Int?, aksi: Aksi) {
                                     Text(if (ubah) "Selesai" else "Ubah")
                                 }
                             }
+                            if (ubah && program != null) {
+                                Text(
+                                    "Perubahan berlaku untuk semua hari yang memakai \"${s.judul}\".",
+                                    style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
+                                )
+                            }
                             if (!ubah && totalPutaran > 1) {
                                 Text(
                                     "Daftar di bawah diulang $totalPutaran kali, dengan istirahat ${rencana.istirahatPutaran} detik di antara putaran.",

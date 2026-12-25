@@ -154,6 +154,20 @@ ketuk('^Gerakan$'); foto('34-gelap-daftar', 2)
 ketuk('^Atur$')
 for _ in range(8): geser(360, 1300, 360, 300, 200)
 ketuk('Tentang BugarKu'); foto('35-tentang')
+kembali(); ketuk('^Latihan$'); ketuk('^Gerakan$'); ketuk('^Push Up$'); foto('36-gelap-detail', 4)
+kembali()
+
+# ── gerakan dua sisi: peraga harus berganti sisi di tengah waktu ──
+sh(f'am start -n {PKG}/.MainActivity --es buka regang_pagi'); time.sleep(2); foto('37-sesi-regang')
+ketuk('^Mulai$'); time.sleep(1); sh('input tap 630 1510'); time.sleep(1); sh('input tap 630 1510'); time.sleep(1)   # lewati leher
+sh('input tap 630 1510') if cari('ISTIRAHAT', 2) is None else ketuk('^Lewati$'); foto('38-bahu-kanan', 4)
+foto('39-bahu-kanan-2', 2)
+for _ in range(14):
+    time.sleep(1)
+    if cari('^Sisi kiri$', 1): break
+foto('40-bahu-kiri', 3)
+sh('wm size 1600x720'); time.sleep(3); foto('41-mendatar'); sh('wm size 720x1600'); time.sleep(2)
+kembali(); ketuk('^Keluar$')
 
 log = sh('logcat -d')
 open(f'{OUT}/logcat.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'Peraga3D|AndroidRuntime|bugarku|OpenGL|EGL|FATAL|ANR', l))[-60000:])
