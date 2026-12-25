@@ -35,8 +35,12 @@ def layar():
     for _ in range(5):
         sh('uiautomator dump /data/local/tmp/ui.xml')
         x = adb('exec-out', 'cat', '/data/local/tmp/ui.xml', raw=True)
-        try: return ET.fromstring(x)
-        except ET.ParseError: time.sleep(0.7)
+        try: akar = ET.fromstring(x)
+        except ET.ParseError: time.sleep(0.7); continue
+        # dialog "Pixel Launcher isn't responding" milik emulator, bukan app ini
+        macet = [n for n in akar.iter('node') if (n.get('text') or '') == 'Wait']
+        if not macet: return akar
+        a = list(map(int, re.findall(r'\d+', macet[0].get('bounds')))); sh('input tap %d %d' % ((a[0] + a[2]) // 2, (a[1] + a[3]) // 2)); time.sleep(1.5)
     return ET.Element('kosong')
 
 
@@ -79,13 +83,14 @@ def warna(png):
 
 
 print(sh('getprop ro.build.version.release').strip(), 'android', sh('getprop ro.hardware.egl').strip())
-sh('wm size 720x1600'); sh('wm density 300')
+sh('settings put global hide_error_dialogs 1'); sh('wm size 720x1600'); sh('wm density 300'); time.sleep(3)
 print(adb('install', '-r', sys.argv[2]).strip())
 sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS')
 sh('logcat -c')
 sh(f'am start -W -n {PKG}/.MainActivity')
 W, H = 720, 1600
-cek('beranda terbuka', cari('Ayo bergerak hari ini', 40) is not None, teks())
+cek('beranda terbuka', cari('Ayo bergerak hari ini', 60) is not None, teks())
+if salah: foto('00-gagal'); print('GAGAL'); sys.exit(1)
 foto('01-beranda', 3)
 geser(360, 1200, 360, 500); foto('02-beranda-bawah')
 
