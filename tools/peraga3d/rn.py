@@ -26,7 +26,7 @@ def lembar(s,spek,kolom,W,H,keluar,label=True,**umum):
 if __name__=='__main__':
     keluar,kol,W,H_=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]); sp=[]
     for a in sys.argv[5:]:
-        q=a.split(':'); d=dict(model={'w':'wanita','p':'pria'}[q[0]],id=q[1],t=float(q[2]))
+        q=a.split(':'); d=dict(model={'w':'wanita','p':'pria','n':'naya'}[q[0]],id=q[1],t=float(q[2]))
         if len(q)>3: d['yaw']=float(q[3])
         if len(q)>4: d['pitch']=float(q[4])
         sp.append(d)

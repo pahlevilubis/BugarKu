@@ -13,6 +13,9 @@ for s in 'LR':
     TULANG += [f'{s} ThighA', f'{s} Thigh', f'{s} Calf', f'{s} Foot', f'{s} Toe0']
 TULANG += ['Kuncir1','Kuncir2']
 IDX = {n:i for i,n in enumerate(TULANG)}
+# tulang tambahan Naya (peraga anime): kuncir panjang 6 ruas dan helai rambut samping
+EKSTRA = ['Kuncir3','Kuncir4','Kuncir5','Kuncir6','PoniL','PoniR']
+IDX.update({n:len(TULANG)+i for i,n in enumerate(EKSTRA)})
 KUNCIR = np.array([[-13.4,0,60.6],[-17.0,0,50.0],[-20.6,0,39.5]])   # pangkal, tengah, ujung (peraga wanita)
 
 INDUK = {'Pelvis':None,'Spine':'Pelvis','Spine1':'Spine','Spine2':'Spine1','Neck':'Spine2','Head':'Neck'}
@@ -25,7 +28,7 @@ for s in 'LR':
         INDUK[f'{s} Finger{j}1'] = f'{s} Finger{j}'
         INDUK[f'{s} Finger{j}2'] = f'{s} Finger{j}1'
 
-INDUK.update({'Kuncir1':'Head','Kuncir2':'Kuncir1'})
+INDUK.update({'Kuncir1':'Head','Kuncir2':'Kuncir1','Kuncir3':'Kuncir2','Kuncir4':'Kuncir3','Kuncir5':'Kuncir4','Kuncir6':'Kuncir5','PoniL':'Head','PoniR':'Head'})
 
 def halus(a,b,x):
     t = np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)

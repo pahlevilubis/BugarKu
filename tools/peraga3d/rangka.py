@@ -4,7 +4,7 @@ Dunia: +X depan, +Y kiri badan, +Z atas, cm. Semua rotasi global relatif terhada
 (sumbu tulang sejajar sumbu dunia pada pose bawaan).
 """
 import numpy as np
-from olah_mesh import TULANG, IDX, INDUK
+from olah_mesh import TULANG, IDX, INDUK, EKSTRA
 
 rad = np.radians
 X = np.array([1.0,0,0]); Y = np.array([0,1.0,0]); Z = np.array([0,0,1.0])
@@ -55,7 +55,7 @@ class Rangka:
     def __init__(s, nama):
         s.nama=nama; d=np.load(f'{nama}.npz'); s.d=d
         s.K=d['kepala']; s.P=d['pos'].astype(float); s.N=d['nor'].astype(float); s.bi=d['bi'].astype(int); s.bw=d['bw'].astype(float)
-        s.asal=d['asal']; s.nB=len(TULANG); s.induk=[IDX[INDUK[t]] if INDUK[t] else -1 for t in TULANG]
+        s.asal=d['asal']; s.tulang=[str(x) for x in d['tulang']]; s.nB=len(s.tulang); s.induk=[IDX[INDUK[t]] if INDUK[t] else -1 for t in s.tulang]
         k=lambda t:s.K[IDX[t]]; s.k=k
         # titik unik saja untuk hitung cepat
         _,s.uv=np.unique(s.asal,return_index=True)
@@ -73,7 +73,7 @@ class Rangka:
             e.t,e.l3=nrm(ca-th),np.linalg.norm(ca-th); e.c,e.l4=nrm(fe-ca),np.linalg.norm(fe-ca)
             e.lut=nrm(Y-e.t*(Y@e.t)); e.lutc=nrm(Y-e.c*(Y@e.c))
         # telapak kaki: tinggi sol
-        kaki=[i for i in range(len(s.uv)) if TULANG[s.dom[i]].endswith(('Foot','Toe0'))]
+        kaki=[i for i in range(len(s.uv)) if s.tulang[s.dom[i]].endswith(('Foot','Toe0'))]
         s.sol=s.uP[kaki][:,2].min(); s.tumit=k('L Foot')[2]-s.sol; s.bola=k('L Toe0')[2]-s.sol
         s.tinggi=s.P[:,2].max()-s.sol
         s.pinggul=-s.sol            # tinggi panggul saat berdiri
@@ -88,12 +88,12 @@ class Rangka:
         for c in 'LR':
             R=s.R_tangan(c,X,-Z); Rg=s._tangan['datar'][c]; m=np.inf
             for i in range(len(s.uv)):
-                n=TULANG[s.dom[i]]
+                n=s.tulang[s.dom[i]]
                 if n==f'{c} Hand' or n.startswith(f'{c} Finger'):
                     p=np.zeros(3)
                     for b,w in zip(s.ubi[i],s.ubw[i]):
                         if w==0: continue
-                        nb=TULANG[b]; p+=w*s._titik_tangan(c,nb,s.uP[i],Rg,R)
+                        nb=s.tulang[b]; p+=w*s._titik_tangan(c,nb,s.uP[i],Rg,R)
                     m=min(m,p[2])
             s.telapak[c]=-m
         s.hp=max(s.telapak.values())
@@ -150,7 +150,7 @@ class Rangka:
             T[i]=p['pel'] if pi<0 else T[pi]+R[pi]@(s.K[i]-s.K[pi])
         Rp,Rd,Rk=p['Rp'],p['Rd'],p['Rk']
         taruh('Pelvis',Rp); taruh('Spine',slerp(Rp,Rd,0.30)); taruh('Spine1',slerp(Rp,Rd,0.68)); taruh('Spine2',Rd); taruh('Neck',slerp(Rd,Rk,0.5)); taruh('Head',Rk)
-        taruh('Kuncir1',Rk); taruh('Kuncir2',Rk)
+        for q in ['Kuncir1','Kuncir2']+s.tulang[len(TULANG):]: taruh(q,Rk)
         for c,t in SISI.items():
             e=s.L[c]; a=p['lengan'][c]; Rc=Rd
             for _ in range(3):

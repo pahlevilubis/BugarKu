@@ -65,11 +65,76 @@ def kuncir(r,Rs_,Ts,fps,alas=0.0):
         p0,RH,_=B[f]; q1=nrm(X1[f]-p0); R1=rot_min(RH@e1,q1)@RH; q2=nrm(X2[f]-(p0+q1*l1)); R2=rot_min(R1@e2,q2)@R1
         Rs_[f][i1]=R1; Ts[f][i1]=p0; Rs_[f][i2]=R2; Ts[f][i2]=p0+R1@d1
     return Rs_,Ts
+from numba import njit
+@njit(cache=True)
+def _simulasi(p0,RH,cap,rad_,x,lokal,panj,kaku,imbang,sub,dt,put,lantai,jr,samp,bid):
+    """rantai 6 ruas: gravitasi relatif (bentuk bawaan seimbang saat kepala tegak), pegas bentuk, tabrakan kapsul & lantai"""
+    nf=len(p0); n=len(panj); v=np.zeros((n,3)); out=np.zeros((nf,n,3)); G=np.array([0.0,0.0,-981.0])
+    for ul in range(put):
+        for f in range(nf):
+            g=(f+1)%nf
+            if ul==put-1: out[f]=x
+            for s in range(sub):
+                u=(s+1)/sub; P=p0[f]+(p0[g]-p0[f])*u; R=RH[f]+(RH[g]-RH[f])*u; C=cap[f]+(cap[g]-cap[f])*u; up=R[2,2]; rebah=min(1.0,max(0.0,(0.80-up)/0.55)); y=np.empty((n,3))
+                sebelum=P; arah=R
+                for i in range(n):
+                    tuju=P+R@lokal[i] if i<2 else sebelum+(R@(lokal[i]-lokal[i-1]))
+                    gr=G-R@G*(imbang[i]*(1.0-0.65*rebah)); gr[1]+=samp*rebah*560.0; a=gr*0.85+(tuju-x[i])*(kaku[i]*(1.0-0.93*rebah))-v[i]*(7.5-0.4*i); y[i]=x[i]+(v[i]+a*dt)*dt; sebelum=x[i]
+                for it in range(5):
+                    q=P
+                    for i in range(n):
+                        d=y[i]-q; y[i]=q+d/max(np.sqrt((d*d).sum()),1e-6)*panj[i]
+                        for c in range(len(rad_)):
+                            if i==0 and c==0: continue
+                            A=C[c,0]; ab=C[c,1]-A; t=min(1.0,max(0.0,((y[i]-A)*ab).sum()/max((ab*ab).sum(),1e-9))); e=y[i]-A-ab*t; l=np.sqrt((e*e).sum()); m=rad_[c]+jr[i]
+                            if l<m: y[i]=y[i]+e/max(l,1e-6)*(m-l)
+                        if y[i,2]<lantai: y[i,2]=lantai
+                        if bid[3]>-900:
+                            jd=y[i,0]*bid[0]+y[i,1]*bid[1]-bid[3]
+                            if jd<jr[i]*0.8: y[i,0]+=bid[0]*(jr[i]*0.8-jd); y[i,1]+=bid[1]*(jr[i]*0.8-jd)
+                        # batas tekuk antar ruas
+                        if i>0:
+                            r0=q-(P if i==1 else y[i-2]); r0=r0/max(np.sqrt((r0*r0).sum()),1e-6); d=y[i]-q; dl=max(np.sqrt((d*d).sum()),1e-6); d=d/dl; cs=(d*r0).sum()
+                            if cs<0.35: ax=d-r0*cs; ax=ax/max(np.sqrt((ax*ax).sum()),1e-6); y[i]=q+(r0*0.35+ax*0.9367)*panj[i]
+                        q=y[i]
+                for i in range(n):
+                    w=(y[i]-x[i])/dt; l=np.sqrt((w*w).sum()); 
+                    if l>300: w=w*300/l
+                    v[i]=w; x[i]=y[i]
+    return out
+RANTAI=['Kuncir1','Kuncir2','Kuncir3','Kuncir4','Kuncir5','Kuncir6']
+def kuncir_naya(r,Rs_,Ts,fps,alas=0.0,bid=(0.,0.,0.,-999.)):
+    ix=[IDX[q] for q in RANTAI]; ih,inn,isp,isb=IDX['Head'],IDX['Neck'],IDX['Spine2'],IDX['Spine']; K=r.K; ti=np.vstack([K[ix],r.d['ujung_kuncir'][None]]); d=np.diff(ti,axis=0); panj=np.linalg.norm(d,axis=1); lokal=ti[1:]-ti[0]; nf=len(Rs_)
+    hz=K[ih][2]-50.2; zt=lambda z:K[isb][2]+(z-K[isb][2])*1.10; bentuk=[(ih,(-1.9,0,61.5+hz),(-1.9,0,59.5+hz),11.0),(inn,(-3.4,0,44+hz),(-2.4,0,53+hz),5.4),(isp,(-1.0,-9.5,zt(37.0)),(-1.0,9.5,zt(37.0)),6.2),(isp,(.6,-6,zt(27)),(.6,6,zt(27)),8.0),(isb,(1.4,-4,zt(13)),(1.4,4,zt(13)),7.4),(0,(.5,-6,-3),(.5,6,-3),10.6)]
+    cap=np.zeros((nf,len(bentuk),2,3)); p0=np.zeros((nf,3))
+    for f in range(nf):
+        p0[f]=Ts[f][ih]+Rs_[f][ih]@(ti[0]-K[ih])
+        for c,(b,a_,b_,q) in enumerate(bentuk):
+            for e,p in enumerate((a_,b_)): cap[f,c,e]=Ts[f][b]+Rs_[f][b]@(np.array(p,float)-K[b])
+    RH=Rs_[:,ih].copy(); sub=max(6,int(np.ceil(150/fps))); x0=p0[0]+lokal@RH[0].T; x0[:,1]+=.6*np.arange(1,7)*(abs(RH[0][2,2])<.6)
+    X=_simulasi(p0,RH,cap,np.array([b[3] for b in bentuk]),x0.copy(),lokal,panj,np.array([420.,170.,48.,12.,4.,0.]),np.array([1.0,.90,.50,.15,0.,0.]),sub,1/(fps*sub),max(3,int(np.ceil(6.0*fps/nf))),2.4,np.array([1.5,2.6,3.4,3.4,2.8,1.4]),1.0,np.array(bid,float))
+    if nf>=8:
+        for _ in range(2): X=(np.roll(X,1,0)+2*X+np.roll(X,-1,0))/4
+    e=d/panj[:,None]; el={s:nrm(np.array([-.6,1.6*t,-15.5])) for s,t in (('L',1),('R',-1))}
+    for f in range(nf):
+        Rp=RH[f]; q=p0[f]
+        for i in range(6): u=nrm(X[f,i]-q); Rp=rot_min(Rp@e[i],u)@Rp; Rs_[f][ix[i]]=Rp; Ts[f][ix[i]]=q; q=q+Rp@d[i]
+    # helai samping: ikut gravitasi sedikit, tertinggal sedikit di belakang gerak kepala
+    for s,t in (('L',1),('R',-1)):
+        i=IDX[f'Poni{s}']; tj=np.zeros((nf,3))
+        for f in range(nf):
+            R=RH[f]; g=R.T@np.array([0,0,-1.0]); g[0]=max(g[0],-.12); g[1]=max(g[1]*t,-.05)*t; tj[f]=nrm(el[s]*1.0+g*.62)
+        geser=int(round(.10*fps)); tj=nrm((tj+np.roll(tj,geser,0)+np.roll(tj,2*geser,0))/3)
+        for f in range(nf): Rs_[f][i]=RH[f]@rot_min(el[s],tj[f]); Ts[f][i]=Ts[f][ih]+RH[f]@(K[i]-K[ih])
+    return Rs_,Ts
 def kemas(r,daftar,keluar,log=True):
-    nB=r.nB; out=[]; info={}
+    nB=r.nB; out=[]; info={}; dm=np.array([r.tulang[i] for i in r.dom]); bdn=~np.char.startswith(dm,'Kuncir') if r.nama=='n' else np.ones(len(dm),bool); bkt=~np.isin(dm,['Kuncir3','Kuncir4','Kuncir5','Kuncir6'])
     for g in daftar:
         nf,fps,R,T=hitung(r,g); alas=g.get('alas',0)
         if r.nama=='f': R,T=kuncir(r,R,T,fps)
+        dd=[b for b in g.get('benda',lambda r:[])(r) if b['mesh']==2]; bid=(0.,0.,0.,-999.)
+        if r.nama=='n' and dd: n_=np.asarray(dd[0].get('R',np.eye(3)))[:,0]; t_=np.asarray(dd[0].get('t',(0,0,0)),float); bid=(-n_[0],-n_[1],0.,-float(n_@t_))      # sumbu x dinding menghadap ke belakang dinding
+        if r.nama=='n': R,T=kuncir_naya(r,R,T,fps,alas,bid)
         # rotasi lokal -> kuaternion
         Q=np.zeros((nf,nB,4))
         for f in range(nf):
@@ -82,7 +147,7 @@ def kemas(r,daftar,keluar,log=True):
         # kotak batas dari kulit
         lo=np.full(3,1e9);hi=-lo; rendah=[]
         for f in range(0,nf,max(1,nf//12)):
-            V_=r.kulit(R[f],T[f])+np.array([0,0,alas]); lo=np.minimum(lo,V_.min(0)); hi=np.maximum(hi,V_.max(0)); rendah.append((V_[:,2].min()-alas,TULANG[r.dom[V_[:,2].argmin()]]))
+            V_=r.kulit(R[f],T[f])+np.array([0,0,alas]); lo=np.minimum(lo,V_[bkt].min(0)); hi=np.maximum(hi,V_[bkt].max(0)); rendah.append((V_[bdn,2].min()-alas,r.tulang[r.dom[bdn][V_[bdn,2].argmin()]]))
         for b in g.get('benda',lambda r:[])(r):
             if b['mesh']==4: lo=np.minimum(lo,np.array(b['t'])-np.array([20,46,0])); hi=np.maximum(hi,np.array(b['t'])+np.array([20,46,45]))
             if b['mesh']==1: lo=np.minimum(lo,np.array(b['t'])-22); hi=np.maximum(hi,np.array(b['t'])+np.array([22,22,86 if b.get('tinggi',True) else 45]))

@@ -1,0 +1,7 @@
+Badan, muka, dan poni Naya berangkat dari model contoh "HairSample_Female" buatan VRoid Project (pixiv Inc.),
+yang dilepas dengan CC0 1.0 (bebas dipakai, diubah, dan disebarkan). Keterangan lisensi di dalam berkas VRM-nya: licenseName = CC0.
+
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+Sumber: https://github.com/madjin/vrm-samples (folder vroid/beta), dari contoh resmi VRoid Studio.
+
+Proporsi, pakaian, sepatu, rambut kuncir, warna, tekstur mata, peta otot, dan ekspresi Naya dibuat untuk BugarKu.

@@ -2,7 +2,8 @@
 
 Aplikasi Android latihan di rumah **tanpa alat**, by Pahlevi Lubis.
 
-- **47 gerakan dengan orang 3D** (wanita atau pria) yang bisa diputar dengan jari, diperbesar, dan diperlambat.
+- **47 gerakan 3D** yang bisa diputar dengan jari, diperbesar, dan diperlambat. Pilih peraganya: **Naya** (gaya anime), Wanita, atau Pria.
+- **Naya** menyapa di Beranda, menyemangati di tengah gerakan, ikut minum saat istirahat, dan bersorak saat latihan selesai.
 - **Mode otot**: otot utama menyala merah, otot pendukung kuning. Ada juga **peta otot**: pilih otot, muncul gerakan yang melatihnya.
 - **14 sesi latihan siap pakai** dengan level Pemula / Menengah / Lanjut. Jumlah, urutan, dan gerakannya bisa diubah, atau **buat latihan sendiri**.
 - **Program 28 hari**: *Kecilkan Perut Buncit*, *Mulai dari Nol*, *Badan Atas & Lengan*.
@@ -31,5 +32,8 @@ Buka tab **Releases** di repo ini → build terbaru → unduh `BugarKu.apk` dari
 
 ## Lisensi pihak ketiga
 
-Model orang 3D berasal dari [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox),
+Badan, muka, dan poni Naya berangkat dari model contoh VRoid Project (pixiv) yang dilepas dengan CC0; proporsi, pakaian, sepatu,
+rambut kuncir, warna, dan ekspresinya dibuat untuk BugarKu. Rinciannya di `tools/peraga3d/LISENSI-VROID.txt`.
+
+Peraga Wanita dan Pria berasal dari [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox),
 Copyright (c) 2020 Microsoft, lisensi MIT. Teks lengkapnya di `tools/peraga3d/LISENSI-ROCKETBOX.txt` dan di menu Tentang.

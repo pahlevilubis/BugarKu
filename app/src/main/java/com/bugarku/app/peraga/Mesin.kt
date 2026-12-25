@@ -20,7 +20,7 @@ import kotlin.math.exp
  */
 class Tampilan {
     @Volatile var gerak: String = "diam"
-    @Volatile var model: String = "wanita"
+    @Volatile var model: String = "naya"
     @Volatile var jalan: Boolean = true
     @Volatile var kecepatan: Float = 1f
     @Volatile var modeOtot: Boolean = false
@@ -32,6 +32,20 @@ class Tampilan {
 
     /** Animasinya memuat kedua sisi: paruh pertama kanan, paruh kedua kiri. */
     @Volatile var gantian: Boolean = false
+
+    /** Ekspresi muka (hanya Naya). */
+    @Volatile var suasana: Suasana = Suasana.SANTAI
+
+    /** Letak gambar di layar: geser kanan/atas (satuan setengah layar). */
+    @Volatile var geserX: Float = 0f
+    @Volatile var geserY: Float = 0f
+    @Volatile var zoomDasar: Float = 1f
+
+    /** Tanpa latar studio (kartu di belakangnya tetap terlihat). */
+    @Volatile var tembus: Boolean = false
+
+    /** Cukup 30 gambar per detik (untuk yang terus bergerak di halaman biasa, supaya hemat baterai). */
+    @Volatile var hemat: Boolean = false
 
     /** Sudut pandang yang dituju (derajat, relatif terhadap sudut bawaan gerakan). */
     @Volatile var yaw: Float = 0f
@@ -48,7 +62,10 @@ class Tampilan {
     internal var pitchKini = 0f
     internal var zoomKini = 1f
     internal var ototKini = 0f
+    internal var waktuMuka = 0f
+    private var suasanaKini = Suasana.SANTAI
     internal var kotor = true
+    internal var tunda = 0f
     private var modelKini = ""
     private var sisiKini = 0
     private var gelapKini = false
@@ -82,14 +99,16 @@ class Tampilan {
             waktu = 0f
             ubah = true
         }
-        if (modelKini != model || gelapKini != gelap || ototLama !== otot) {
+        if (modelKini != model || gelapKini != gelap || ototLama !== otot || suasanaKini != suasana) {
             modelKini = model
+            suasanaKini = suasana
             gelapKini = gelap
             ototLama = otot
             ubah = true
         }
         if (jalan) {
             waktu += dt * kecepatan
+            waktuMuka += dt
             ubah = true
         }
         return ubah
@@ -218,7 +237,14 @@ object Mesin {
         val dt = (jeda / 1_000_000_000f).coerceIn(0f, 0.1f)
         var lagi = false
         for (v in aktif.toList()) {
-            if (!v.maju(dt)) continue
+            v.tunda += dt
+            if (v.hemat && v.tunda < 0.028f) {
+                lagi = true
+                continue
+            }
+            val langkah = v.tunda
+            v.tunda = 0f
+            if (!v.maju(langkah)) continue
             lagi = true
             try {
                 gambar(v)
@@ -260,10 +286,14 @@ object Mesin {
         }
         a.yaw = v.yawKini
         a.pitch = v.pitchKini
-        a.zoom = v.zoomKini
+        a.zoom = v.zoomKini * v.zoomDasar
+        a.tembus = v.tembus
         a.modeOtot = v.ototKini
         a.gelap = v.gelap
         a.otot = v.otot
+        a.geserX = v.geserX
+        a.geserY = v.geserY
+        Ekspresi.hitung(v.suasana, v.waktuMuka, a.ekspresi)
         p.gambar(a, uk[0], uk[1])
         if (!EGL14.eglSwapBuffers(layar, s)) periksaKonteks()
     }

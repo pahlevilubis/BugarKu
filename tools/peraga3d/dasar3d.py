@@ -19,6 +19,7 @@ def kaki_arah(Tt,C,eng=None,**kw):
 RILEKS=[('rileks',1.0)]; DATAR=[('datar',1.0)]; KEPAL=[('kepal',1.0)]; GENGGAM=[('genggam',1.0)]
 def lengan_samping(r,c,luar=9,depan=-93,tekuk=12,Rd=I):
     """lengan menggantung rileks"""
+    if r.nama=='n': luar+=5.5      # pinggul Naya lebih lebar dari bahunya
     U=Rd@dir2(depan,c,luar); F=Rd@dir2(depan+tekuk,c,luar*0.4); return lengan_arah(U,F,c,eng=Rd@V(0.12,-1,0.10*SISI[c]),jari=RILEKS)
 def berdiri(r,pel=None,Rp=I,Rd=None,Rk=None,lebar=0.0,maju=(0,0),putar=6,turun=0.35):
     """pose berdiri; lebar = tambahan jarak tiap kaki ke luar (cm)"""
@@ -34,7 +35,7 @@ def telapak_datar(r,c,dx=0,dy=0,putar=6,naik=0,kutub=None):
     return dict(ik=V(F[0]+dx,F[1]+dy*t,r.tumit+naik),kutub=V(1,0.10*t+np.sin(rad(yaw+8*t)),0) if kutub is None else kutub,telapak=R)
 def jinjit(r,c,bola,psi,yaw=0,kutub=None):
     """bertumpu pada bola kaki. bola=(x,y) titik bola kaki di lantai, psi = derajat tumit terangkat"""
-    F,B=r.k(f'{c} Foot'),r.k(f'{c} Toe0'); R=Rz(yaw)@Ry(psi); p=V(bola[0],bola[1],{'f':.35,'m':1.15}[r.nama]*min(1,max(psi,0)/20))+Rz(yaw)@V(0,0,B[2]-r.sol)+R@(F-B)
+    F,B=r.k(f'{c} Foot'),r.k(f'{c} Toe0'); R=Rz(yaw)@Ry(psi); p=V(bola[0],bola[1],{'f':.35,'m':1.15,'n':.45}[r.nama]*min(1,max(psi,0)/20))+Rz(yaw)@V(0,0,B[2]-r.sol)+R@(F-B)
     return dict(ik=p,kutub=V(1,0,0) if kutub is None else kutub,telapak=R,jari=Rz(yaw)@Ry(min(psi*0.12,8)))
 def telapak_tangan(r,c,x,y,yaw=0,z=0,kutub=None):
     """telapak tangan rata di permukaan setinggi z; yaw + = jari memutar ke dalam"""

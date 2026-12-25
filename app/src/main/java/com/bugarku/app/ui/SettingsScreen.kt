@@ -66,7 +66,7 @@ import com.bugarku.app.notif.Pengingat
 
 private val NAMA_HARI = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
 
-const val VERSI = "2.0"
+const val VERSI = "2.1"
 
 fun teksJam(menit: Int): String = "%02d.%02d".format(menit / 60, menit % 60)
 
@@ -110,8 +110,8 @@ fun SettingsScreen(aksi: Aksi) {
                 Text("Peraga gerakan", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    listOf(true to "Wanita", false to "Pria").forEach { (wanita, label) ->
-                        val dipilih = Store.peragaWanita == wanita
+                    PILIHAN_PERAGA.forEach { (peraga, label) ->
+                        val dipilih = Store.peraga == peraga
                         Column(
                             Modifier
                                 .weight(1f)
@@ -121,11 +121,11 @@ fun SettingsScreen(aksi: Aksi) {
                                     if (dipilih) cs.primary else cs.outlineVariant,
                                     RoundedCornerShape(18.dp),
                                 )
-                                .clickable { Store.aturPeragaWanita(wanita) }
-                                .padding(8.dp),
+                                .clickable { Store.aturPeraga(peraga) }
+                                .padding(6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            GambarPeraga(wanita, Modifier.fillMaxWidth().height(190.dp))
+                            GambarPeraga(peraga, Modifier.fillMaxWidth().height(132.dp))
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 label, style = MaterialTheme.typography.titleMedium,
@@ -217,6 +217,8 @@ fun SettingsScreen(aksi: Aksi) {
             JudulBagian("Saat latihan")
             Kartu {
                 BarisSaklar("Suara pemandu", "Aba-aba suara bahasa Indonesia", Store.suara) { Store.aturSuara(it) }
+                HorizontalDivider(color = cs.outlineVariant)
+                BarisSaklar("Kata penyemangat", "Peraga menyemangati di tengah gerakan", Store.semangat) { Store.aturSemangat(it) }
                 HorizontalDivider(color = cs.outlineVariant)
                 BarisSaklar("Bunyi bip", "Hitung mundur 3-2-1", Store.bip) { Store.aturBip(it) }
                 HorizontalDivider(color = cs.outlineVariant)
@@ -452,12 +454,14 @@ fun TentangScreen(aksi: Aksi) {
                 Kartu(warna = cs.surfaceContainerHigh) {
                     Text("Peraga 3D", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Model orangnya dari Microsoft Rocketbox (© 2020 Microsoft, lisensi MIT), dengan pakaian yang diwarnai ulang. " +
+                        "Naya dibuat khusus untuk BugarKu: rambut kuncir, baju, sepatu, warna, dan ekspresinya. Badan, muka, dan poninya " +
+                            "berangkat dari model contoh VRoid Project (pixiv) yang dilepas bebas dengan CC0.\n\n" +
+                            "Peraga Wanita dan Pria dari Microsoft Rocketbox (© 2020 Microsoft, lisensi MIT), dengan pakaian yang diwarnai ulang.\n\n" +
                             "Gerakan, peta otot, dan benda-bendanya dibuat khusus untuk BugarKu.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     var lisensi by remember { mutableStateOf(false) }
-                    TextButton(onClick = { lisensi = !lisensi }) { Text(if (lisensi) "Tutup lisensi" else "Lihat lisensi") }
+                    TextButton(onClick = { lisensi = !lisensi }) { Text(if (lisensi) "Tutup lisensi" else "Lihat lisensi Rocketbox") }
                     if (lisensi) {
                         val context = LocalContext.current
                         val isi = remember {

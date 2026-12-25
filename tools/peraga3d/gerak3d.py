@@ -17,7 +17,7 @@ def cari(f,a,b,n=36):
 def konst(r):
     """ukuran kontak lantai per peraga"""
     if hasattr(r,'_k'): return r._k
-    k=type('K',(),{})(); r._k=k; nm=[TULANG[i] for i in r.dom]
+    k=type('K',(),{})(); r._k=k; nm=[r.tulang[i] for i in r.dom]
     bad=np.array([n in('Pelvis','Spine','Spine1','Spine2') for n in nm]); kep=np.array([n in('Head',) for n in nm])
     k.telentang=-(r.uP[bad]@Ry(-90).T)[:,2].min(); k.tengkurap=-(r.uP[bad]@Ry(90).T)[:,2].min()
     k.punggung=-r.uP[bad][:,0].min()
@@ -26,7 +26,7 @@ def konst(r):
         p=r.k(b1); m=np.array([n in(b1,b2) for n in nm]); q=r.uP[m]-p; d=nrm(arah_); near=np.linalg.norm(q-np.outer(q@d,d),axis=1)<6
         return (q[near]@d).max()
     k.lutut=radius('R Calf','R Thigh',0,X); k.siku=max(3.6,min(5.2,radius('R Forearm','R UpperArm',0,-X)))
-    k.siku+={'f':2.1,'m':2.4}[r.nama]
+    k.siku+={'f':2.1,'m':2.4,'n':1.2}[r.nama]
     # sudut kepala saat telentang supaya belakang kepala menyentuh lantai
     def kh(a):
         Rk=Ry(-90+a); Rn=slerp(Ry(-90),Rk,0.5); nk=Ry(-90)@r.k('Neck'); hd=nk+Rn@(r.k('Head')-r.k('Neck')); return (hd+(r.uP[kep]-r.k('Head'))@Rk.T)[:,2].min()+k.telentang
@@ -34,7 +34,7 @@ def konst(r):
     return k
 def kepala_lantai(r,P,z=.3):
     """putar kepala (bidang samping) sampai belakang kepala menyentuh lantai"""
-    if not hasattr(r,'_kep'): r._kep=np.array([TULANG[i]=='Head' for i in r.dom])
+    if not hasattr(r,'_kep'): r._kep=np.array([r.tulang[i]=='Head' for i in r.dom])
     Rp,Rd=P['Rp'],P['Rd']; k=r.k; T=P['pel']; urut=[('Pelvis','Spine',Rp),('Spine','Spine1',slerp(Rp,Rd,.30)),('Spine1','Spine2',slerp(Rp,Rd,.68)),('Spine2','Neck',Rd)]
     for a,b,R in urut: T=T+R@(k(b)-k(a))
     q=r.uP[r._kep]-k('Head')
@@ -70,7 +70,7 @@ def _(r,P,yaw=-8,maju=-1.0,ly=7.5,siku=.75):
 push_up=G[-1]['buat']
 @gerak('push_up_lutut',[K(.9,.2,d=0),K(1.1,.2,d=1)],(-62,13),matras=True,alas=.8)
 def _(r,P):
-    d=float(P['d']); a=plank_tinggi(r); hs=a+({'f':18.0,'m':20.5}[r.nama]-a)*d; phi,pel,R,S=lurus_lutut(r,hs); x0=simpan(r,'pl',lambda:lurus_lutut(r,a)[3][0])
+    d=float(P['d']); a=plank_tinggi(r); hs=a+({'f':18.0,'m':20.5,'n':18.0}[r.nama]-a)*d; phi,pel,R,S=lurus_lutut(r,hs); x0=simpan(r,'pl',lambda:lurus_lutut(r,a)[3][0])
     kk={c:kaki_arah(R@r.L[c].t,dir2(152,c,-3),telapak=('p',38)) for c in 'LR'}
     return dict(pel=pel,Rp=R,Rd=R,Rk=R@Ry(-10),kaki=kk,lengan={c:telapak_tangan(r,c,x0-1,r.bahu[1]+7.5,yaw=-8,kutub=V(-1,.75*t,.5)) for c,t in SISI.items()})
 def _dinding(r):
@@ -95,13 +95,14 @@ def _(r,P):
 def _pike(r):
     def h():
         an=jinjit(r,'L',(0,0),42)['ik']; an=V(an[0],0,an[2]); Lk=(r.L['L'].l3+r.L['L'].l4)*.992; H=0
+        a1,a2=(53,-58) if r.nama=='n' else (42,-47)
         def susun(q):
-            hip=an+Lk*V(np.cos(rad(q)),0,np.sin(rad(q))); R=Ry(90+42); S=hip+R@shoulder(r); return hip,R,S,S+r.lengan*.992*V(np.cos(rad(-47)),0,np.sin(rad(-47)))
+            hip=an+Lk*V(np.cos(rad(q)),0,np.sin(rad(q))); R=Ry(90+a1); S=hip+R@shoulder(r); return hip,R,S,S+r.lengan*.992*V(np.cos(rad(a2)),0,np.sin(rad(a2)))
         q=cari(lambda q:susun(q)[3][2]-r.hp,35,88); hip,R,S,T=susun(q); return an,Lk,hip,S,T
     return simpan(r,'pk',h)
 @gerak('pike_push_up',[K(.9,.2,d=0),K(1.1,.2,d=1)],(-66,10),matras=True,alas=.8)
 def _(r,P):
-    d=float(P['d']); an,Lk,hip0,S0,T0=_pike(r); S1=V(T0[0]-7,0,30.5*r.S); S=S0+(S1-S0)*d
+    d=float(P['d']); an,Lk,hip0,S0,T0=_pike(r); S1=V(T0[0]-7,0,(36.5 if r.nama=='n' else 30.5)*r.S); S=S0+(S1-S0)*d
     phi=cari(lambda p:np.linalg.norm(S-Ry(p)@shoulder(r)-an)-Lk,100,175); 
     f=[(p,abs(np.linalg.norm(S-Ry(p)@shoulder(r)-an)-Lk)) for p in np.linspace(105,170,261)]; phi=min(f,key=lambda q:q[1])[0]
     R=Ry(phi); pel=S-R@shoulder(r)
@@ -252,7 +253,7 @@ def _(r,P):
     return P_
 @gerak('plank_samping',[K(1.2,.6,d=0),K(1.0,.2,d=1)],(14,11),matras='y',alas=.8)
 def _(r,P):
-    d=float(P['d']); y0=0; F=r.k('L Foot'); Lk=(r.L['L'].l3+r.L['L'].l4)*.998; zs=_siku(r)+.5; b=r.bahu; zk={'f':6.9,'m':8.4}[r.nama]
+    d=float(P['d']); y0=0; F=r.k('L Foot'); Lk=(r.L['L'].l3+r.L['L'].l4)*.998; zs=_siku(r)+.5; b=r.bahu; zk={'f':6.9,'m':8.4,'n':6.6}[r.nama]
     # kerangka: miring, sisi kanan di bawah. sudut = kemiringan badan terhadap lantai (kepala ke -Y)
     hz0=None
     def hip(al): return zk+Lk*np.sin(rad(al))+r.k('L Thigh')[1]
@@ -474,7 +475,7 @@ def berlutut(r):
     return P
 @gerak('child_pose',[K(1.6,.3,d=0),K(1.9,2.0,d=1)],(-60,12),matras=True,alas=.8)
 def _(r,P):
-    d=float(P['d']); k=konst(r); L=r.L['L']; lt=V(0,0,k.lutut); tp=90+66*d; T=-dir2(tp,'L'); pel=lt-T*L.l3; hd=halus(d*1.0); Rp=Ry(82*hd); Rd=Ry(108*hd); Rk=Ry({'f':112,'m':101}[r.nama]*hd)
+    d=float(P['d']); k=konst(r); L=r.L['L']; lt=V(0,0,k.lutut); tp=90+66*d; T=-dir2(tp,'L'); pel=lt-T*L.l3; hd=halus(d*1.0); Rp=Ry(82*hd); Rd=Ry(108*hd); Rk=Ry({'f':112,'m':101,'n':108}[r.nama]*hd)
     P_=dict(pel=pel,Rp=Rp,Rd=Rd,Rk=Rk,lengan={},kaki={})
     for c,t in SISI.items():
         P_['kaki'][c]=kaki_arah(nrm(V(T[0],.10*t*d,T[2])),dir2(181,c,-2-3*d),telapak=('p',68)); a=lengan_samping(r,c); S=posisi_bahu(r,pel,Rp,Rd)+Rd@V(0,r.bahu[1]*t,0)
@@ -530,10 +531,51 @@ def _(r,P):
     n=float(P['n']); P_=berdiri(r,Rd=Ry(-1.5*n),Rk=Ry(1.0*n),lebar=2.5,putar=10); 
     for c in 'LR': P_['lengan'][c]=lengan_samping(r,c,luar=11+1.2*n,depan=-92,tekuk=14)
     return P_
+# ── gaya penyemangat (bukan latihan): menyapa, menyemangati, minum saat istirahat, bersorak saat selesai ──
+def santai(r,ayun=0.0,buka=0.0):
+    """berdiri santai bertumpu di kaki kanan, pinggul miring"""
+    S=r.S; P_=berdiri(r,pel=V(0,(-3.6+.5*ayun)*S,r.pinggul-1.5*S),Rp=Rx(-4.5)@Rz(4),Rd=Rx(3.0+.6*ayun)@Rz(-2),lebar=1.5+buka); P_['Rk']=Rx(5+1.2*ayun)@Rz(-5)
+    P_['kaki']['R']=telapak_datar(r,'R',-1,0,8); P_['kaki']['L']=dict(telapak_datar(r,'L',5*S,4.5*S+buka,20),kutub=V(1,.35,0)); return P_
+def lengan_sudut(r,c,Rd,ua,ud,fa,fd,**kw):
+    """lengan di bidang depan: sudut atas/bawah (0 = samping, 90 = atas) dan ke depan"""
+    U=Rd@dirf(ua,c,ud); F=Rd@dirf(fa,c,fd); return lengan_arah(U,F,c,eng=Rd@V(.35,-1*0-.6,.7*SISI[c]),**kw)
+@gerak('sapa',[K(.45,.05,s=1,w=0),K(.24,0,s=1,w=1),K(.26,0,s=1,w=-1),K(.26,0,s=1,w=1),K(.26,0,s=1,w=-1),K(.26,0,s=1,w=1),K(.55,1.3,s=0,w=0)],(-14,4),fps=20,pusat=lambda k:[k[0],k[1],0,0,91,28,36,91])
+def _(r,P):
+    q=float(P['s']); w=float(P['w']); P_=santai(r,ayun=1-2*q); P_['Rk']=Rx(5+4*q)@Rz(-5+8*q)@Ry(-2*q); P_['lengan']['R']=tangan_pinggang(r,P_,'R')
+    ua=-79+47*q; fa=-82+(172+15*w)*q; U=P_['Rd']@dirf(ua,'L',4+16*q*(1-q)*4+10*q); F=P_['Rd']@dirf(fa,'L',8+26*np.sin(np.pi*q)+8*q); a=lengan_arah(U,F,'L',eng=nrm(P_['Rd']@V(.15+.8*q,-1+.9*q,.1)),jari=[('rileks',1),('datar',q)])
+    if q>.02: T0=peta(r.L['L'].f,r.L['L'].engf,F,nrm(a['eng']-F*(a['eng']@F))); a['tangan']=slerp(T0,r.R_tangan('L',nrm(F+P_['Rd']@V(0,.10*w,0)),nrm(V(1,.12,.05))),halus(q))
+    P_['lengan']['L']=a; return P_
+@gerak('semangat',[K(.26,.03,d=0),K(.20,.08,d=1)],(-22,5),fps=30,pusat=lambda k:[k[0],k[1],0,0,91,28,36,91])
+def _(r,P):
+    d=float(P['d']); S=r.S; P_=berdiri(r,pel=V(1.5,0,r.pinggul-(1.6+3.2*d)*S),Rp=Ry(4),Rd=Ry(4+5*d),lebar=5,putar=14); P_['Rk']=Ry(1+6*d)
+    B=posisi_bahu(r,P_['pel'],P_['Rp'],P_['Rd'])
+    for c,t in SISI.items(): W=B+P_['Rd']@V(20.5*S,9.5*t*S,(-7.5-7.5*d)*S); P_['lengan'][c]=dict(ik=W,kutub=V(-.25,.75*t,-1),tangan=r.R_tangan(c,P_['Rd']@nrm(V(.30,-.10*t,1)),P_['Rd']@nrm(V(-.55,-1*t,.1))),jari=KEPAL,bahu=.24)
+    return P_
+@gerak('minum',[K(.7,.9,m=0),K(.8,1.5,m=1)],(-20,4),fps=15,benda=lambda r:[_botol(r,'R')],pusat=lambda k:[k[0],k[1],0,0,91,28,36,91])
+def _(r,P):
+    m=halus(float(P['m'])); S=r.S; P_=santai(r,ayun=m); P_['Rk']=Rx(2)@Rz(-4)@Ry(-13*m); P_['lengan']['L']=tangan_pinggang(r,P_,'L'); B=posisi_bahu(r,P_['pel'],P_['Rp'],P_['Rd'])
+    H=posisi_kepala(r,P_['pel'],P_['Rp'],P_['Rd'],P_['Rk']); mulut=H+P_['Rk']@V(MULUT[r.nama][0],0,MULUT[r.nama][1]); sb=nrm(V(-.20,.10,1)*(1-m)+nrm(P_['Rk']@V(-.62,.16,.55))*m)     # sumbu botol: dari dasar ke tutup
+    W0=B+P_['Rd']@V(25*S,-15*S,-15*S); g=mulut-sb*(13.5)+V(1.0,-1.0,0); W=W0*(1-m)+g*m; jr=nrm(P_['Rd']@V(.75,.55,.05)*(1-m)+V(.10,1,.05)*m); jr=nrm(jr-sb*(jr@sb)); tl=nrm(np.cross(jr,sb))
+    Rt=peta(r.L['R'].jari,r.L['R'].lintang,jr,sb*LINTANG['R']); P_['lengan']['R']=dict(ik=W-Rt@r_genggam(r,'R'),kutub=V(-.2,-1,-.75+.35*m),tangan=Rt,jari=GENGGAM); return P_
+MULUT=dict(f=(11.0,3.0),m=(12.5,3.0),n=(10.6,-1.4)); LINTANG=dict(R=1,L=1)
+def r_genggam(r,c):
+    """pusat genggaman terhadap pergelangan (pose bawaan tangan)"""
+    e=r.L[c]; return e.jari*8.3+e.telapak*2.6
+@gerak('sorak',[K(.30,.02,b=1,h=0,a=.15),K(.24,.0,b=0,h=1,a=1),K(.24,.0,b=.55,h=0,a=1),K(.22,.35,b=.08,h=0,a=1),K(.26,.05,b=.35,h=0,a=.86),K(.26,.35,b=.08,h=0,a=1)],(-16,3),fps=30,pusat=lambda k:[k[0],k[1],0,0,91,28,36,91])
+def _(r,P):
+    b,h,a=float(P['b']),float(P['h']),float(P['a']); S=r.S; tk=b*17*S; P_=berdiri(r,pel=V(1.0+3*b,0,r.pinggul-1.2-tk+13*h),Rp=Ry(12*b),Rd=Ry(16*b-5*(1-b)*a),lebar=4+3*a,putar=12); P_['Rk']=Ry(8*b-14*(1-b)*a)
+    for c,t in SISI.items():
+        P_['kaki'][c]=dict(telapak_datar(r,c,0,4+3*a,12),kutub=V(1,.22*t,0))
+        if h>.02: F=r.k(f'{c} Foot'); P_['kaki'][c]=dict(ik=V(F[0]-5*h*(1 if c=='R' else .3),F[1]+(4+3*a)*t,r.tumit+(13+(5 if c=='R' else 0))*h),kutub=V(1,.15*t,0),telapak=Rz(12*t)@Ry(28*h))
+        ua=-62+124*a; fa=-50+(138)*a; U=P_['Rd']@dirf(ua,c,30*(1-a)+10); F_=P_['Rd']@dirf(fa,c,55*(1-a)+6); P_['lengan'][c]=lengan_arah(U,F_,c,eng=nrm(P_['Rd']@V(1,0,.2)),jari=KEPAL,bahu=.24+.10*a)
+        P_['lengan'][c]['tangan']=r.R_tangan(c,nrm(F_),nrm(V(.9,-.45*t,0)))
+    return P_
 URUT=[g['id'] for g in G]
 if __name__=='__main__':
-    import sys,kemas_gerak as KG,time
+    import sys,os,kemas_gerak as KG,time
     pilih=sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1]!='semua' else None; D=[g for g in G if not pilih or g['id'] in pilih]; t=time.time()
-    for n,kk in (('f','wanita'),('m','pria')):
-        r=Rangka(n); print('==',kk,vars(konst(r))); KG.kemas(r,D,f'web/gerak_{kk}.bin',log=(n=='f' or bool(pilih)))
-    print(len(D),'gerakan',round(time.time()-t,1),'detik'); import os; print([os.path.getsize(f'web/gerak_{k}.bin')//1024 for k in('wanita','pria')],'KB')
+    PR=os.environ.get('PERAGA','f,m,n').split(',')
+    for n,kk in (('f','wanita'),('m','pria'),('n','naya')):
+        if n not in PR: continue
+        r=Rangka(n); print('==',kk,vars(konst(r))); KG.kemas(r,D,f'web/gerak_{kk}.bin',log=(n==PR[0] or bool(pilih))); print(kk,os.path.getsize(f'web/gerak_{kk}.bin')//1024,'KB')
+    print(len(D),'gerakan',round(time.time()-t,1),'detik')

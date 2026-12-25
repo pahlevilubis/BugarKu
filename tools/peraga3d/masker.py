@@ -59,7 +59,7 @@ def bentuk(nama,A):
     # punggung bawah
     pb=poli(u,h,[(.035,-.08),(.030,.18),(.030,.43),(.10,.425),(.25,.29),(.40,.14),(.41,.0),(.28,-.09)],.7,sk); S[...,OID['punggung_bawah']]=pb*belakang*np.clip(bad+pahaw,0,1)*serat(u*by*5.0,.14)
     # bokong
-    L3=np.linalg.norm(k('L Calf')-k('L Thigh')); lb=16.8 if nama=='f' else 17.4; bo=poli(ay/lb,z/L3,[(.05,.03),(.22,.155),(.55,.195),(.88,.12),(1.02,-.05),(.95,-.22),(.70,-.345),(.38,-.365),(.11,-.29),(.045,-.13)],.9,(lb,L3)); S[...,OID['bokong']]=bo*(1-halus(-.05,.35,nx))*np.clip(bad+pahaw,0,1)*serat((ay*.75-z*.62)*1.9,.14)
+    L3=np.linalg.norm(k('L Calf')-k('L Thigh')); lb={'f':16.8,'m':17.4,'n':16.4}[nama]; bo=poli(ay/lb,z/L3,[(.05,.03),(.22,.155),(.55,.195),(.88,.12),(1.02,-.05),(.95,-.22),(.70,-.345),(.38,-.365),(.11,-.29),(.045,-.13)],.9,(lb,L3)); S[...,OID['bokong']]=bo*(1-halus(-.05,.35,nx))*np.clip(bad+pahaw,0,1)*serat((ay*.75-z*.62)*1.9,.14)
     # leher & pundak
     nk=np.clip(bb('Neck')+kep+bb('L Clavicle','R Clavicle'),0,1); zN=1.0; tn=np.degrees(np.arctan2(ay,x-(k('Neck')[0]*.5+k('Head')[0]*.5)-1.5))
     zl=k('Neck')[2]; tl=k('Head')[2]-zl; v=(z-zl)/tl; sc=poli(tn,v,[(12,-.50),(24,-.58),(52,.0),(78,.62),(102,1.08),(90,1.22),(58,.86),(30,.22)],.8,(.13,tl)); tp=poli(u,h,[(.0,1.36),(.17,1.31),(.31,1.17),(.58,1.10),(.80,1.06),(.76,1.0),(.48,.985),(.18,1.04),(.0,1.06)],.8,sk)*halus(74,100,tn)*(1-halus(-.1,.35,nx))

@@ -8,15 +8,16 @@ import kotlin.math.sqrt
 /*
  * Pembaca berkas peraga 3D (dibuat oleh tools/peraga3d):
  *  - BPM2: model orang (titik, tulang, segitiga)
+ *  - BPM3: sama, ditambah tebal garis tepi, jenis tiap kelompok, dan ekspresi muka (Naya)
  *  - BPB1: benda (matras, kursi, dinding, botol, bangku)
  *  - BPG1: 47 gerakan (rotasi tulang per frame)
  * Koordinat: +X depan, +Y kiri badan, +Z atas, cm, lantai di z = 0.
  */
 
-private fun buka(b: ByteArray, tanda: String): ByteBuffer {
+private fun buka(b: ByteArray, vararg tanda: String): ByteBuffer {
     val bb = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN)
     val t = String(b, 0, 4, Charsets.US_ASCII)
-    require(t == tanda) { "Berkas peraga tidak dikenal: $t" }
+    require(t in tanda) { "Berkas peraga tidak dikenal: $t" }
     bb.position(4)
     return bb
 }
@@ -63,14 +64,26 @@ internal class ModelData(isi: ByteArray) {
     val atribut: ByteBuffer
     val indeks: ByteBuffer
 
+    /** Jenis tiap kelompok (lihat Naya.kt); null untuk peraga biasa. */
+    val jenis: IntArray?
+
+    /** Ekspresi muka: geseran 4 byte per titik untuk [nTitikMuka] titik pertama. */
+    val nMorf: Int
+    val nTitikMuka: Int
+    val skalaMorf: FloatArray
+    val morf: ByteArray
+
     init {
-        val b = buka(isi, "BPM2")
+        val b = buka(isi, "BPM2", "BPM3")
+        val naya = isi[3] == '3'.code.toByte()
         nTitik = b.int
         nIndeks = b.int
         nTulang = b.int
         val nGrup = b.int
         val kt = b.floats(10)
-        grup = IntArray(nGrup) { b.int }
+        val jns = IntArray(nGrup)
+        grup = IntArray(nGrup) { i -> b.int.also { if (naya) jns[i] = b.int } }
+        jenis = if (naya) jns else null
         kepala = b.floats(nTulang * 3)
         induk = IntArray(nTulang) { b.get().toInt() }
         b.lompatGenap()
@@ -88,6 +101,19 @@ internal class ModelData(isi: ByteArray) {
         uv = t
         atribut = b.potong(nTitik * LANGKAH)
         indeks = b.potong(nIndeks * 2)
+        if (naya) {
+            b.lompatGenap()
+            nMorf = b.int
+            nTitikMuka = b.int
+            skalaMorf = b.floats(nMorf)
+            morf = ByteArray(nMorf * nTitikMuka * 4)
+            b.get(morf)
+        } else {
+            nMorf = 0
+            nTitikMuka = 0
+            skalaMorf = FloatArray(0)
+            morf = ByteArray(0)
+        }
     }
 
     companion object {

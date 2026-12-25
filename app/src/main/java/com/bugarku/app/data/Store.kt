@@ -41,8 +41,8 @@ object Store {
         private set
     var pria by mutableStateOf(true)
         private set
-    /** Peraga gerakan: wanita (kuncir kuda) atau pria. Terpisah dari jenis kelamin pengguna. */
-    var peragaWanita by mutableStateOf(true)
+    /** Peraga gerakan: "naya" (gaya anime), "wanita", atau "pria" (gaya nyata). Terpisah dari jenis kelamin pengguna. */
+    var peraga by mutableStateOf("naya")
         private set
     var tinggi by mutableIntStateOf(165)
         private set
@@ -57,6 +57,9 @@ object Store {
     var bip by mutableStateOf(true)
         private set
     var getar by mutableStateOf(true)
+        private set
+    /** Kata-kata penyemangat dari peraga selama latihan. */
+    var semangat by mutableStateOf(true)
         private set
     var istirahat by mutableIntStateOf(20)
         private set
@@ -124,13 +127,16 @@ object Store {
         sp = app.getSharedPreferences("bugarku", Context.MODE_PRIVATE)
         nama = sp.getString("nama", "") ?: ""
         pria = sp.getBoolean("pria", true)
-        peragaWanita = sp.getBoolean("peragaWanita", true)
+        // versi 2.0 ke bawah hanya mengenal wanita/pria; yang memilih wanita sekarang ditemani Naya
+        peraga = sp.getString("peraga", null)?.takeIf { it in listOf("naya", "wanita", "pria") }
+            ?: if (sp.getBoolean("peragaWanita", true)) "naya" else "pria"
         tinggi = sp.getInt("tinggi", 165)
         berat = sp.getFloat("berat", 70f)
         level = sp.getInt("level", 1)
         suara = sp.getBoolean("suara", true)
         bip = sp.getBoolean("bip", true)
         getar = sp.getBoolean("getar", true)
+        semangat = sp.getBoolean("semangat", true)
         istirahat = sp.getInt("istirahat", 20)
         bersiap = sp.getInt("bersiap", 10)
         tema = sp.getString("tema", "terang") ?: "terang"
@@ -159,13 +165,14 @@ object Store {
     // ── Profil & latihan ──
     fun aturNama(v: String) { nama = v; sp.edit().putString("nama", v).apply() }
     fun aturPria(v: Boolean) { pria = v; sp.edit().putBoolean("pria", v).apply() }
-    fun aturPeragaWanita(v: Boolean) { peragaWanita = v; sp.edit().putBoolean("peragaWanita", v).apply() }
+    fun aturPeraga(v: String) { peraga = v; sp.edit().putString("peraga", v).apply() }
     fun aturTinggi(v: Int) { tinggi = v; sp.edit().putInt("tinggi", v).apply() }
     fun aturBerat(v: Float) { berat = v; sp.edit().putFloat("berat", v).apply() }
     fun aturLevel(v: Int) { level = v.coerceIn(1, 3); sp.edit().putInt("level", level).apply() }
     fun aturSuara(v: Boolean) { suara = v; sp.edit().putBoolean("suara", v).apply() }
     fun aturBip(v: Boolean) { bip = v; sp.edit().putBoolean("bip", v).apply() }
     fun aturGetar(v: Boolean) { getar = v; sp.edit().putBoolean("getar", v).apply() }
+    fun aturSemangat(v: Boolean) { semangat = v; sp.edit().putBoolean("semangat", v).apply() }
     fun aturIstirahat(v: Int) { istirahat = v; sp.edit().putInt("istirahat", v).apply() }
     fun aturBersiap(v: Int) { bersiap = v; sp.edit().putInt("bersiap", v).apply() }
     fun aturModeOtot(v: Boolean) { modeOtot = v; sp.edit().putBoolean("modeOtot", v).apply() }

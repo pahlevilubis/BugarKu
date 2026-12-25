@@ -2,6 +2,7 @@ package com.bugarku.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,9 +32,16 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,8 +49,10 @@ import androidx.compose.ui.unit.dp
 import com.bugarku.app.data.Isi
 import com.bugarku.app.data.Store
 import com.bugarku.app.data.buatRencana
+import com.bugarku.app.peraga.Suasana
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.coroutines.delay
 
 /** Gerakan contoh untuk gambar setiap bagian tubuh. */
 val CONTOH_KATEGORI = mapOf(
@@ -69,14 +79,17 @@ fun HomeScreen(aksi: Aksi) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Spacer(Modifier.height(8.dp))
-            Column {
-                Text(
-                    if (Store.nama.isNotBlank()) "${salam()}, ${Store.nama}" else "${salam()}!",
-                    style = MaterialTheme.typography.titleMedium, color = cs.onSurfaceVariant,
-                )
-                Text("Ayo bergerak hari ini", style = MaterialTheme.typography.headlineMedium)
+            Box {
+                Column {
+                    Text(
+                        if (Store.nama.isNotBlank()) "${salam()}, ${Store.nama}" else "${salam()}!",
+                        style = MaterialTheme.typography.titleMedium, color = cs.onSurfaceVariant,
+                    )
+                    Text("Ayo bergerak hari ini", style = MaterialTheme.typography.headlineMedium)
+                }
+                // bagian atas kartu ini kosong (tempat kepala peraga), jadi boleh menumpuk judul
+                KartuSapa(aksi, Modifier.padding(top = 54.dp))
             }
-
             KartuMinggu()
             KartuProgram(aksi)
 
@@ -125,6 +138,67 @@ fun HomeScreen(aksi: Aksi) {
         }
     }
 }
+
+/** Peraga menyapa di Beranda, lengkap dengan ajakan untuk hari ini. Ketuk orangnya untuk disemangati. */
+@Composable
+private fun KartuSapa(aksi: Aksi, modifier: Modifier = Modifier) {
+    val gelap = LocalGelap.current
+    val sapaan = remember(Store.riwayat.size) { Ucapan.beranda() }
+    var ketukan by remember { mutableIntStateOf(0) }
+    var menyemangati by remember { mutableStateOf(false) }
+    LaunchedEffect(ketukan) {
+        if (ketukan == 0) return@LaunchedEffect
+        menyemangati = true
+        delay(3200)
+        menyemangati = false
+    }
+    val kategori = Isi.kategori[LocalDate.now().dayOfWeek.value % Isi.kategori.size]
+    val sesi = Isi.sesiUntuk(kategori.id, Store.level)
+    val latar = if (gelap) listOf(Color(0xFF14494B), Color(0xFF1F3A66)) else listOf(Color(0xFFBDF0E3), Color(0xFF7ECBF0))
+    Box(modifier.fillMaxWidth().height(252.dp)) {
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(212.dp)
+                .clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(latar))
+        )
+        Peraga3D(
+            if (menyemangati) "semangat" else "sapa", TANPA_OTOT,
+            Modifier.align(Alignment.BottomEnd).width(204.dp).fillMaxHeight().clip(RoundedCornerShape(bottomEnd = 28.dp)),
+            bisaDiputar = false, suasana = Suasana.GEMBIRA, latar = false, bingkai = BINGKAI_SAPA,
+        )
+        Box(
+            Modifier.align(Alignment.BottomEnd).width(190.dp).height(212.dp)
+                .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = "Semangati aku") { ketukan++ }
+        )
+        Column(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 16.dp, end = 176.dp, bottom = 16.dp).height(180.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Balon(if (menyemangati) Ucapan.ketuk(ketukan) else sapaan)
+            if (sesi != null) {
+                val r = buatRencana(sesi, Store.level)
+                Column {
+                    Text(
+                        "Hari ini: ${kategori.nama}", style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = if (gelap) Color(0xFFCFE8F5) else Color(0xFF17405A),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        Modifier.clip(CircleShape).background(GradasiApi).clickable { aksi.buka(Layar.DetailSesi(sesi.id)) }
+                            .padding(start = 12.dp, end = 16.dp, top = 9.dp, bottom = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("±${r.perkiraanMenit} menit", color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Setengah badan ke atas, kepala sedikit keluar dari kartu. */
+private val BINGKAI_SAPA = Bingkai(zoom = 2.0f, geserX = 0.03f, geserY = -0.70f)
 
 @Composable
 private fun KartuMinggu() {

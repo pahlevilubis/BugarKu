@@ -1,10 +1,15 @@
 package com.bugarku.app.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,9 +18,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,7 +29,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
@@ -48,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -63,10 +69,11 @@ import com.bugarku.app.data.Rencana
 import com.bugarku.app.data.Store
 import com.bugarku.app.data.jamMenit
 import com.bugarku.app.latihan.Pemandu
-import kotlinx.coroutines.delay
+import com.bugarku.app.peraga.Suasana
 import java.time.LocalDate
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 private enum class Fase { BERSIAP, KERJA, ISTIRAHAT, SELESAI }
 
@@ -105,6 +112,7 @@ fun PlayerScreen(r: Rencana, onTutup: () -> Unit) {
     var tanyaKeluar by remember { mutableStateOf(false) }
     var tersimpan by remember { mutableStateOf(false) }
 
+    val pujian = remember { Ucapan.selesai() }
     val langkah = r.langkah[idx.coerceIn(0, r.langkah.lastIndex)]
     val kendali = rememberKendali()
     LaunchedEffect(langkah.g.id) { kendali.kembalikan() }
@@ -156,7 +164,32 @@ fun PlayerScreen(r: Rencana, onTutup: () -> Unit) {
             )
             Fase.SELESAI -> {
                 pemandu.bip(panjang = true)
-                pemandu.bicara("Latihan selesai. Kerja bagus!")
+                pemandu.bicara("Latihan selesai. " + if (Store.semangat) pujian else "Kerja bagus!")
+            }
+        }
+    }
+
+    // Kata penyemangat di tengah gerakan: pertama setelah beberapa detik, lalu berselang
+    var ucapan by remember { mutableStateOf<String?>(null) }
+    var ucapanKe by remember { mutableIntStateOf(r.langkah.size) }
+    LaunchedEffect(fase, idx, jeda) {
+        ucapan = null
+        if (!Store.semangat || fase != Fase.KERJA || jeda) return@LaunchedEffect
+        val g = r.langkah[idx].g
+        val regang = g.kat == "regang"
+        delay(7000)
+        while (true) {
+            // jangan menabrak aba-aba ganti sisi dan sepuluh detik terakhir
+            val tengah = totalFase / 2f
+            val sela = !g.detik || (sisa > 13f && !(g.sisi && sisa - tengah in -2f..5f))
+            if (sela) {
+                ucapan = Ucapan.latihan(regang, ucapanKe++)
+                pemandu.bicara(ucapan ?: "", antre = true)
+                delay(3600)
+                ucapan = null
+                delay(10500)
+            } else {
+                delay(1000)
             }
         }
     }
@@ -255,7 +288,19 @@ fun PlayerScreen(r: Rencana, onTutup: () -> Unit) {
             // gerakan per detik yang dua sisi: peraga ikut berganti sisi bersama aba-aba suara
             val perSisi = langkah.g.detik && langkah.g.sisi
             val sisi = if (!perSisi) 0 else if (fase == Fase.KERJA && sisa <= totalFase / 2f) 2 else 1
-            PeragaBerkendali(langkah.g, kendali, Modifier.fillMaxSize(), jalan = !jeda, sisi = sisi)
+            PeragaBerkendali(
+                langkah.g, kendali, Modifier.fillMaxSize(), jalan = !jeda, sisi = sisi,
+                suasana = suasanaUntuk(langkah.g, sedangLatihan = fase == Fase.KERJA),
+            )
+            AnimatedVisibility(
+                ucapan != null, Modifier.align(Alignment.TopStart).padding(12.dp),
+                enter = fadeIn() + scaleIn(initialScale = 0.8f), exit = fadeOut(),
+            ) {
+                // teks terakhir tetap terlihat selama memudar
+                var teks by remember { mutableStateOf("") }
+                ucapan?.let { teks = it }
+                Balon(teks, Modifier.widthIn(max = 230.dp))
+            }
             if (fase == Fase.BERSIAP) {
                 Row(
                     Modifier.align(Alignment.TopStart).padding(12.dp)
@@ -332,7 +377,7 @@ fun PlayerScreen(r: Rencana, onTutup: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(cs.background).safeDrawingPadding()) {
         if (fase == Fase.SELESAI) {
-            LayarSelesai(r, totalAktif, kkal, selesaiN, onTutup)
+            LayarSelesai(r, totalAktif, kkal, selesaiN, pujian, onTutup)
         } else {
         // Bar atas: tutup + kemajuan
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -408,28 +453,37 @@ private fun LayarIstirahat(
 ) {
     val cs = MaterialTheme.colorScheme
     val panel: @Composable (Modifier) -> Unit = { m ->
-        Box(m.clip(RoundedCornerShape(28.dp)).background(GradasiToska), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("ISTIRAHAT", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 3.sp, fontSize = 20.sp)
-                Text(
-                    jamMenit(ceil(sisa).toInt()), color = Color.White, fontSize = if (mendatar) 64.sp else 84.sp,
-                    fontWeight = FontWeight.Black,
-                )
-                Text(
-                    "Tarik napas dalam-dalam, minum seteguk air", color = Color.White.copy(alpha = 0.9f),
-                    textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 12.dp),
-                )
-                Spacer(Modifier.height(18.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Box(
-                        Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.22f)).clickable(onClick = onTambah)
-                            .padding(horizontal = 22.dp, vertical = 12.dp)
-                    ) { Text("+20 detik", color = Color.White, fontWeight = FontWeight.Bold) }
-                    Box(
-                        Modifier.clip(CircleShape).background(Color.White).clickable(onClick = onLewati)
-                            .padding(horizontal = 26.dp, vertical = 12.dp)
-                    ) { Text("Lewati", color = Color(0xFF168FA9), fontWeight = FontWeight.Bold) }
+        // hitungan di kiri, peraga minum di kanan
+        BoxWithConstraints(m.clip(RoundedCornerShape(28.dp)).background(GradasiToska)) {
+            val pendek = maxHeight < 300.dp
+            Peraga3D(
+                "minum", TANPA_OTOT, Modifier.fillMaxSize(), jalan = !jeda,
+                bisaDiputar = false, latar = false, bingkai = if (pendek) BINGKAI_MINUM_PENDEK else BINGKAI_MINUM,
+            )
+            Column(
+                Modifier.align(Alignment.CenterStart).fillMaxHeight().width(maxWidth * 0.54f)
+                    .padding(start = 18.dp, top = 18.dp, bottom = 18.dp),
+                verticalArrangement = if (pendek) Arrangement.Center else Arrangement.Top,
+            ) {
+                if (!pendek) {
+                    Balon(Ucapan.istirahat(urutan))
+                    Spacer(Modifier.height(20.dp))
                 }
+                Text("ISTIRAHAT", color = Color.White, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, fontSize = 17.sp)
+                Text(
+                    jamMenit(ceil(sisa).toInt()), color = Color.White, fontSize = if (pendek) 44.sp else 56.sp,
+                    fontWeight = FontWeight.Black, maxLines = 1, softWrap = false,
+                )
+                if (pendek) Spacer(Modifier.height(6.dp)) else Spacer(Modifier.weight(1f))
+                Box(
+                    Modifier.clip(CircleShape).background(Color.White).clickable(onClick = onLewati)
+                        .padding(horizontal = 26.dp, vertical = 11.dp)
+                ) { Text("Lewati", color = Color(0xFF168FA9), fontWeight = FontWeight.Bold) }
+                Spacer(Modifier.height(8.dp))
+                Box(
+                    Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.22f)).clickable(onClick = onTambah)
+                        .padding(horizontal = 18.dp, vertical = 10.dp)
+                ) { Text("+20 detik", color = Color.White, fontWeight = FontWeight.Bold) }
             }
         }
     }
@@ -461,18 +515,30 @@ private fun LayarIstirahat(
     }
 }
 
+private val BINGKAI_MINUM = Bingkai(zoom = 1.32f, geserX = 0.46f, geserY = -0.47f)
+private val BINGKAI_MINUM_PENDEK = Bingkai(zoom = 1.9f, geserX = 0.42f, geserY = -0.90f)
+private val BINGKAI_SORAK = Bingkai(zoom = 1.02f, geserY = -0.16f)
+
 @Composable
-private fun LayarSelesai(r: Rencana, detik: Float, kkal: Double, gerakan: Int, onTutup: () -> Unit) {
+private fun LayarSelesai(r: Rencana, detik: Float, kkal: Double, gerakan: Int, pujian: String, onTutup: () -> Unit) {
     val cs = MaterialTheme.colorScheme
+    val gelap = LocalGelap.current
+    Box(Modifier.fillMaxSize()) {
     Tengah {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Spacer(Modifier.height(20.dp))
-            Box(Modifier.size(120.dp).clip(CircleShape).background(GradasiApi), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.EmojiEvents, null, tint = Color.White, modifier = Modifier.size(70.dp))
+            // peraga bersorak di depan lingkaran cahaya
+            Box(Modifier.fillMaxWidth().height(290.dp), contentAlignment = Alignment.Center) {
+                val terang = if (gelap) listOf(Color(0xFF7A3A22), Color(0x007A3A22)) else listOf(Color(0xFFFFD9A8), Color(0x00FFD9A8))
+                Box(Modifier.size(290.dp).background(Brush.radialGradient(terang)))
+                Peraga3D(
+                    "sorak", TANPA_OTOT, Modifier.fillMaxSize(), bisaDiputar = false, suasana = Suasana.GEMBIRA,
+                    latar = false, bingkai = BINGKAI_SORAK,
+                )
+                Balon(pujian, Modifier.align(Alignment.TopStart).widthIn(max = 128.dp))
             }
             Text("Latihan selesai!", style = MaterialTheme.typography.headlineLarge)
             Text(r.judul, style = MaterialTheme.typography.titleMedium, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
@@ -494,6 +560,8 @@ private fun LayarSelesai(r: Rencana, detik: Float, kkal: Double, gerakan: Int, o
             Spacer(Modifier.height(10.dp))
             TombolBesar("Selesai", onClick = onTutup, ikon = Icons.Rounded.Check)
         }
+    }
+    Konfeti(Modifier.fillMaxSize())
     }
 }
 

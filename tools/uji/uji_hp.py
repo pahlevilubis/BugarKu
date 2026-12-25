@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Uji BugarKu di emulator: buka halaman utama, putar peraga 3D, ubah sesi, jalankan latihan, simpan tangkapan layar."""
+"""Uji BugarKu di emulator: buka halaman utama, putar peraga 3D, ubah sesi, jalankan latihan, simpan tangkapan layar.
+
+uji_hp.py folder_hasil baru.apk [lama.apk]: kalau lama.apk diberikan, versi lama dipasang dan diisi data dulu,
+lalu ditimpa dengan versi baru (keduanya harus bertanda tangan sama)."""
 import io, os, re, subprocess, warnings, sys, time, xml.etree.ElementTree as ET
 
 warnings.simplefilter('ignore')
@@ -84,14 +87,45 @@ def warna(png):
 
 print(sh('getprop ro.build.version.release').strip(), 'android', sh('getprop ro.hardware.egl').strip())
 sh('settings put global hide_error_dialogs 1'); sh('wm size 720x1600'); sh('wm density 300'); time.sleep(3)
-print(adb('install', '-r', sys.argv[2]).strip())
+def isi_versi_lama(apk):
+    """Pasang versi lama, isi lewat layarnya sendiri, tambah satu riwayat latihan, dan pastikan versi lama menampilkannya."""
+    print('versi lama:', adb('install', '-r', apk).strip(), sh(f'dumpsys package {PKG} | grep versionName').strip())
+    sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS'); sh(f'am start -W -n {PKG}/.MainActivity')
+    cek('versi lama terbuka', cari('Ayo bergerak hari ini', 60) is not None, teks()); foto('00a-lama-beranda', 2)
+    ketuk('^Progres$'); ketuk('^Catat$')
+    if ketuk('^Lingkar perut', ke=0): sh('input text 96.5')
+    ketuk('^Simpan$'); time.sleep(1)
+    ketuk('^Beranda$'); ketuk('^Latihan$'); ketuk('^Program$'); ketuk('Kecilkan Perut Buncit'); ketuk('Mulai Program', ke=0); foto('00b-lama-program', 2)
+    kembali(); kembali(); foto('00b-lama-sesudah'); sh(f'am force-stop {PKG}'); time.sleep(1)
+    print(adb('root').strip()); time.sleep(4); subprocess.run(['adb', 'wait-for-device'])
+    f = f'/data/data/{PKG}/shared_prefs/bugarku.xml'; x = sh('cat ' + f)
+    r = '[{"w":1764979200000,"t":"%s","j":"Latihan Versi Lama","s":"regang_pagi","d":420,"k":35,"g":6}]' % sh('date +%Y-%m-%d').strip()
+    x = x.replace('</map>', '    <string name="riwayat">' + r.replace('"', '&quot;') + '</string>\n</map>')
+    open('/tmp/lama.xml', 'w').write(x); adb('push', '/tmp/lama.xml', '/data/local/tmp/lama.xml'); sh(f'cat /data/local/tmp/lama.xml > {f}')
+    print('data lama:', re.sub(r'\s+', ' ', sh('cat ' + f))[:1500])
+    sh(f'am start -W -n {PKG}/.MainActivity'); cari('Ayo bergerak hari ini', 60); ketuk('^Progres$'); geser(360, 1200, 360, 600)
+    cek('versi lama membaca riwayatnya', cari('Latihan Versi Lama') is not None, teks()); foto('00c-lama-progres')
+
+
+if len(sys.argv) > 3: isi_versi_lama(sys.argv[3])
+hasil = adb('install', '-r', sys.argv[2]).strip()
+print('versi baru:', hasil, sh(f'dumpsys package {PKG} | grep versionName').strip()); cek('terpasang', 'Success' in hasil, hasil)
 sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS')
 sh('logcat -c')
 sh(f'am start -W -n {PKG}/.MainActivity')
 W, H = 720, 1600
+if len(sys.argv) > 3:
+    cek('data lama: program aktif', cari('Program aktif', 60) is not None, teks()); foto('00d-baru-beranda', 4)
+    ketuk('^Progres$'); t = teks()
+    cek('data lama: lingkar perut', any('96,5' in a for a in t), t); foto('00e-baru-progres')
+    geser(360, 1200, 360, 600); cek('data lama: riwayat latihan', cari('Latihan Versi Lama') is not None, teks()); foto('00f-baru-riwayat')
+    ketuk('^Beranda$')
 cek('beranda terbuka', cari('Ayo bergerak hari ini', 60) is not None, teks())
-if salah: foto('00-gagal'); print('GAGAL'); sys.exit(1)
-foto('01-beranda', 3)
+if cari('Ayo bergerak hari ini', 5) is None: foto('00-gagal'); print('GAGAL'); sys.exit(1)
+foto('01-beranda', 4)
+cek('kartu sapa', cari('^Hari ini: ') is not None, teks())
+sh('input tap 560 560'); foto('01b-disemangati', 1.2)
+sh('screencap -p /data/local/tmp/a.png'); time.sleep(3)
 geser(360, 1200, 360, 500); foto('02-beranda-bawah')
 
 # ── daftar latihan ──
@@ -108,6 +142,10 @@ ketuk('^Otot$'); foto('07-otot', 2)
 ketuk('^Lambat$'); foto('08-lambat', 1)
 geser(360, 1300, 360, 800); foto('09-detail-bawah')
 geser(360, 1300, 360, 700); foto('10-detail-akhir')
+# selesaikan satu gerakan: peraga bersorak, kertas warna-warni
+geser(360, 700, 360, 1300); ketuk('^Coba gerakan ini$'); time.sleep(2); sh('input tap 630 1510'); foto('10b-semangat', 9)
+sh('input tap 360 1510'); foto('10c-selesai', 1.6); foto('10d-selesai', 1.2); time.sleep(5)
+cek('layar selesai', cari('Latihan selesai!') is not None, teks()); geser(360, 1200, 360, 500); ketuk('^Selesai$'); time.sleep(1)
 kembali()
 
 # ── peta otot ──
@@ -146,7 +184,7 @@ kembali()
 
 # ── pengaturan ──
 ketuk('^Atur$'); geser(360, 1200, 360, 700); foto('29-atur')
-p = cari('^Pria$', ke=1)
+foto('29b-atur-peraga'); p = cari('^Pria$', ke=1)
 if p: sh('input tap %d %d' % p[1]); time.sleep(1)
 foto('30-atur-pria')
 ketuk('^Latihan$'); ketuk('^Gerakan$'); ketuk('^Push Up Kursi'); foto('31-pria', 5)
@@ -157,6 +195,9 @@ for _ in range(8): geser(360, 1300, 360, 300, 200)
 foto('32-atur-bawah')
 ketuk('^Gelap$'); ketuk('^Latihan$'); ketuk('^Otot$'); foto('33-gelap-otot', 4)
 ketuk('^Gerakan$'); foto('34-gelap-daftar', 2)
+ketuk('^Beranda$'); foto('34b-gelap-beranda', 4); ketuk('^Atur$')
+for _ in range(8): geser(360, 300, 360, 1300, 200)
+cari('^Naya$'); geser(360, 1000, 360, 700); ketuk('^Naya$'); foto('34c-pilih-naya', 1)
 ketuk('^Atur$')
 for _ in range(8): geser(360, 1300, 360, 300, 200)
 ketuk('Tentang BugarKu'); foto('35-tentang')
@@ -169,7 +210,7 @@ ketuk('^Mulai$')
 # selama hitungan berjalan layar tidak pernah "diam", jadi pakai koordinat dan jeda waktu saja
 time.sleep(1.5); sh('input tap 630 1510')          # lewati persiapan -> leher
 time.sleep(1.5); sh('input tap 630 1510')          # lewati leher -> istirahat
-time.sleep(1.5); sh('input tap 480 835')           # lewati istirahat -> bahu (15 detik tiap sisi)
+time.sleep(1.5); sh('input tap 160 1021')          # lewati istirahat -> bahu (15 detik tiap sisi)
 foto('38-bahu-kanan', 4)
 foto('39-bahu-kanan-2', 2)
 foto('40-bahu-kiri', 12)

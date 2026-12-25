@@ -31,7 +31,17 @@ def baca_gerak(nama):
     return hasil
 
 
-animasi = {k: baca_gerak(f"gerak_{k}.bin") for k in ("wanita", "pria")}
+PERAGA = (("naya", "n"), ("wanita", "w"), ("pria", "p"))
+GAYA = ("diam", "sapa", "semangat", "minum", "sorak")      # bukan latihan: berdiri, menyapa, menyemangati, minum, bersorak
+animasi = {k: baca_gerak(f"gerak_{k}.bin") for k, _ in PERAGA}
+for k, awal in PERAGA:
+    tanda = open(os.path.join(aset, f"{k}.bin"), "rb").read(4)
+    assert tanda == (b"BPM3" if k == "naya" else b"BPM2"), k
+    for gaya in GAYA:
+        assert gaya in animasi[k], f"animasi {k} tidak ada: {gaya}"
+        assert os.path.getsize(os.path.join(aset, "mini", f"{awal}_{gaya}.webp")) > 500, gaya
+for t in ("badan", "baju", "lain", "muka", "rambut", "badan_o"):
+    assert os.path.getsize(os.path.join(aset, "tex", f"n_{t}.webp")) > 500, t
 
 kat = {k["id"] for k in d["kategori"]}
 gid = set()
@@ -41,11 +51,11 @@ for g in d["gerakan"]:
     assert g["kat"] in kat, g["id"]
     assert g["utama"] and set(g["utama"] + g["pendukung"]) <= OTOT, g["id"]
     assert not set(g["utama"]) & set(g["pendukung"]), g["id"]
-    for k, awal in (("wanita", "w"), ("pria", "p")):
+    for k, awal in PERAGA:
         assert g["id"] in animasi[k], f"animasi {k} tidak ada: {g['id']}"
         assert os.path.getsize(os.path.join(aset, "mini", f"{awal}_{g['id']}.webp")) > 500, g["id"]
     if g["gantian"]:
-        assert animasi["wanita"][g["id"]] % 2 == 0, f"{g['id']}: frame harus genap supaya bisa dibagi kanan/kiri"
+        assert all(a[g["id"]] % 2 == 0 for a in animasi.values()), f"{g['id']}: frame harus genap supaya bisa dibagi kanan/kiri"
     gid.add(g["id"])
 
 sid = set()
@@ -63,5 +73,5 @@ for a in d["artikel"]:
     for b in a["isi"]:
         assert b["t"] in ("h", "p", "d", "c"), a["id"]
 
-print(f"OK: {len(gid)} gerakan (animasi 3D lengkap), {len(sid)} sesi, {len(d['program'])} program, "
+print(f"OK: {len(gid)} gerakan (animasi 3D lengkap, 3 peraga), {len(sid)} sesi, {len(d['program'])} program, "
       f"{len(d['artikel'])} artikel, {len(d['tips'])} tips")

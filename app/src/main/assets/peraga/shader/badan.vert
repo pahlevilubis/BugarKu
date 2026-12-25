@@ -6,7 +6,7 @@ layout(location=1) in vec3 aNor;
 layout(location=2) in vec2 aUV;
 layout(location=3) in vec4 aTulang;
 layout(location=4) in vec4 aBobot;
-uniform vec4 uTulang[180];
+uniform vec4 uTulang[204];
 uniform mat4 uVP;
 uniform mat4 uCahaya;
 out vec3 vPos;

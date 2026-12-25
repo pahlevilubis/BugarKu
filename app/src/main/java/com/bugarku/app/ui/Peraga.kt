@@ -33,7 +33,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -45,11 +47,12 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.bugarku.app.data.Gerakan
 import com.bugarku.app.data.Store
 import com.bugarku.app.peraga.Mesin
+import com.bugarku.app.peraga.Suasana
 import com.bugarku.app.peraga.Tampilan
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.round
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Pose berdiri santai, dipakai di pilihan peraga dan peta otot. */
 const val GERAK_DIAM = "diam"
@@ -103,6 +106,25 @@ class KendaliPeraga {
 @Composable
 fun rememberKendali(): KendaliPeraga = remember { KendaliPeraga() }
 
+/** Letak peraga di dalam layarnya: [zoom] lalu geser (satuan setengah lebar / setengah tinggi). */
+@Stable
+class Bingkai(val zoom: Float = 1f, val geserX: Float = 0f, val geserY: Float = 0f)
+
+private val BINGKAI_PENUH = Bingkai()
+
+/** Peraga yang bisa dipilih: nama berkas model ke label di pengaturan. */
+val PILIHAN_PERAGA = listOf("naya" to "Naya", "wanita" to "Wanita", "pria" to "Pria")
+
+private fun awalan(peraga: String) = when (peraga) {
+    "wanita" -> "w_"
+    "pria" -> "p_"
+    else -> "n_"
+}
+
+/** Ekspresi muka yang cocok untuk satu gerakan. */
+fun suasanaUntuk(g: Gerakan, sedangLatihan: Boolean = false): Suasana =
+    if (g.kat == "regang") Suasana.TENANG else if (sedangLatihan) Suasana.TEKAD else Suasana.SANTAI
+
 /** Peraga 3D untuk satu gerakan. */
 @Composable
 fun Peraga3D(
@@ -118,10 +140,11 @@ fun Peraga3D(
     /** true = geser ke atas/bawah juga memutar (jangan dipakai di dalam halaman yang digulir). */
     geserTegak: Boolean = false,
     sudut: Dp = 20.dp,
+    suasana: Suasana = suasanaUntuk(g),
 ) = Peraga3D(
     id = g.id, otot = g.nilaiOtot, modifier = modifier, kendali = kendali, jalan = jalan, kecepatan = kecepatan,
     modeOtot = modeOtot, sisi = sisi, gantian = g.gantian, bisaDiputar = bisaDiputar,
-    geserTegak = geserTegak, sudut = sudut,
+    geserTegak = geserTegak, sudut = sudut, suasana = suasana,
 )
 
 /**
@@ -142,16 +165,26 @@ fun Peraga3D(
     bisaDiputar: Boolean = true,
     geserTegak: Boolean = false,
     sudut: Dp = 20.dp,
+    suasana: Suasana = Suasana.SANTAI,
+    /** false = tanpa latar studio, menyatu dengan yang ada di belakangnya. */
+    latar: Boolean = true,
+    bingkai: Bingkai = BINGKAI_PENUH,
 ) {
     val gelap = LocalGelap.current
-    val wanita = Store.peragaWanita
+    val peraga = Store.peraga
     val t = kendali.tampilan
     var tampil by remember { mutableStateOf(false) }
     val pudar by animateFloatAsState(if (tampil) 0f else 1f, tween(220), label = "pudar")
 
     SideEffect {
         t.gerak = id
-        t.model = if (wanita) "wanita" else "pria"
+        t.model = peraga
+        t.suasana = suasana
+        t.tembus = !latar
+        t.hemat = !latar
+        t.zoomDasar = bingkai.zoom
+        t.geserX = bingkai.geserX
+        t.geserY = bingkai.geserY
         t.otot = otot
         t.gelap = gelap
         t.jalan = jalan
@@ -162,11 +195,11 @@ fun Peraga3D(
         Mesin.bangunkan(t)
     }
 
-    Box(modifier.clip(RoundedCornerShape(sudut)).background(latarPeraga())) {
+    Box(if (latar) modifier.clip(RoundedCornerShape(sudut)).background(latarPeraga()) else modifier) {
         AndroidView(
             factory = { ctx ->
                 TextureView(ctx).apply {
-                    isOpaque = true
+                    isOpaque = latar
                     surfaceTextureListener = object : TextureView.SurfaceTextureListener {
                         override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) {
                             Mesin.pasang(ctx, t, st)
@@ -188,10 +221,10 @@ fun Peraga3D(
                     }
                 }
             },
-            modifier = Modifier.fillMaxSize(),
+            modifier = if (latar) Modifier.fillMaxSize() else Modifier.fillMaxSize().alpha(1f - pudar),
         )
-        if (pudar > 0.01f) {
-            GambarGerakan(id, Modifier.fillMaxSize().alpha(pudar), sudut = 0.dp)
+        if (pudar > 0.01f && (latar || Mesin.gagal)) {
+            GambarGerakan(id, Modifier.fillMaxSize().alpha(pudar), sudut = 0.dp, latar = latar)
         }
         if (bisaDiputar) {
             Box(
@@ -275,22 +308,29 @@ fun GambarGerakan(
     sudut: Dp = 20.dp,
     latar: Boolean = true,
     /** Paksa peraga tertentu (pilihan di pengaturan); null = ikut pengaturan. */
-    wanita: Boolean? = null,
+    peraga: String? = null,
+    /** Perbesar bagian atas gambarnya (muka dan badan). */
+    dekat: Boolean = false,
 ) {
     val context = LocalContext.current
-    val kunci = (if (wanita ?: Store.peragaWanita) "w_" else "p_") + id
+    val kunci = awalan(peraga ?: Store.peraga) + id
     val gambar by produceState(Mini.ada(kunci), kunci) {
         value = Mini.ada(kunci) ?: withContext(Dispatchers.IO) { Mini.muat(context, kunci) }
     }
     val dasar = if (latar) modifier.clip(RoundedCornerShape(sudut)).background(latarPeraga()) else modifier
     Box(dasar) {
         gambar?.let {
-            Image(it, null, Modifier.fillMaxSize().padding(4.dp), contentScale = ContentScale.Fit)
+            val m = if (dekat) Modifier.fillMaxSize().graphicsLayer {
+                scaleX = 2.1f
+                scaleY = 2.1f
+                transformOrigin = TransformOrigin(0.5f, 0.04f)
+            } else Modifier.fillMaxSize().padding(4.dp)
+            Image(it, null, m, contentScale = if (dekat) ContentScale.Crop else ContentScale.Fit)
         }
     }
 }
 
-/** Peraga berdiri untuk pilihan Wanita/Pria. */
+/** Peraga menyapa, untuk pilihan di pengaturan. */
 @Composable
-fun GambarPeraga(wanita: Boolean, modifier: Modifier = Modifier) =
-    GambarGerakan(GERAK_DIAM, modifier, sudut = 14.dp, wanita = wanita)
+fun GambarPeraga(peraga: String, modifier: Modifier = Modifier) =
+    GambarGerakan("sapa", modifier, sudut = 14.dp, peraga = peraga, dekat = true)

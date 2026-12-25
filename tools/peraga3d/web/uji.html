@@ -1,14 +1,16 @@
 <!doctype html><meta charset=utf8><style>body{margin:0;background:#fff}</style><canvas id=c width=640 height=640></canvas>
 <script src=peraga.js></script>
 <script>
-const NAMA=['badan.vert','badan.frag','peta.vert','peta.frag','benda.vert','benda.frag','lantai.vert','lantai.frag','latar.vert','latar.frag'];
+const NAMA=['badan.vert','badan.frag','peta.vert','peta.frag','benda.vert','benda.frag','lantai.vert','lantai.frag','latar.vert','latar.frag','anime.vert','anime.frag'];
 const gb=u=>fetch(u).then(r=>r.blob()).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}));
 const ab=u=>fetch(u).then(r=>r.arrayBuffer());
 let L,G={};
 window.siap=(async()=>{const S={};for(const n of NAMA)S[n]=await fetch('shader/'+n).then(r=>r.text());L=new P3.Layar(document.getElementById('c'),S);
  L.muatBenda(await ab('benda.bin'));
  for(const [k,p] of [['wanita','f'],['pria','m']]){const t={badan:await gb(`tex/${p}_badan.webp`),badan_n:await gb(`tex/${p}_badan_n.webp`),kepala:await gb(`tex/${p}_kepala.webp`),kepala_n:await gb(`tex/${p}_kepala_n.webp`),badan_o:await gb(`tex/${p}_badan_o.webp`),kepala_o:await gb(`tex/${p}_kepala_o.webp`)};if(p==='f')t.rambut=await gb('tex/f_rambut.webp');L.muatModel(k,await ab(k+'.bin'),t);G[k]=P3.bacaGerak(await ab(`gerak_${k}.bin`));}
+ {const t={};for(const n of ['badan','baju','lain','muka','rambut'])t[n]=await gb(`tex/n_${n}.webp`);try{t.badan_o=await gb('tex/n_badan_o.webp');}catch(e){}L.muatModel('naya',await ab('naya.bin'),t);try{G.naya=P3.bacaGerak(await ab('gerak_naya.bin'));}catch(e){G.naya={};}
+ const nB=L.model.naya.nB,ger=new Int16Array(nB*4);for(let i=0;i<nB;i++)ger[i*4+3]=32767;G.naya.T={id:'T',nf:1,fps:1,kam:new Float32Array([0,4,0,0,86,30,30,88]),benda:[],jenis:new Uint8Array(nB),akar:new Int16Array([0,0,10180]),diam:ger,gerak:new Int16Array(0),nA:0};}
  return Object.keys(G.wanita);})();
-window.render=(o)=>{const c=document.getElementById('c');if(o.w&&(c.width!==o.w||c.height!==o.h)){c.width=o.w;c.height=o.h;}const g=G[o.model][o.id];const ot=new Float32Array(16);for(const [i,v] of (o.otot||[]))ot[i]=v;
+window.render=(o)=>{const c=document.getElementById('c');if(o.w&&(c.width!==o.w||c.height!==o.h)){c.width=o.w;c.height=o.h;}let g=G[o.model][o.id];if(o.kam)g={...g,kam:new Float32Array(o.kam)};const ot=new Float32Array(16);for(const [i,v] of (o.otot||[]))ot[i]=v;
  L.gambar({...o,gerak:g,pos:o.pos!==undefined?o.pos:(o.t||0)*g.nf,otot:ot});return c.toDataURL(o.png?'image/png':'image/jpeg',0.92);};
 </script>

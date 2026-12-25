@@ -16,12 +16,14 @@ const P3 = (() => {
   function bacaModel(buf) {
     const dv = new DataView(buf); const nV = dv.getUint32(4, true), nI = dv.getUint32(8, true), nB = dv.getUint32(12, true), nG = dv.getUint32(16, true);
     let o = 20; const kt = new Float32Array(buf, o, 10); o += 40;
-    const grup = new Uint32Array(buf, o, nG); o += 4 * nG;
+    const naya = dv.getUint8(3) === 51;   // BPM3: peraga anime
+    let grup, jenis = null; if (naya) { const a = new Uint32Array(buf, o, nG * 2); o += 8 * nG; grup = new Uint32Array(nG); jenis = new Uint32Array(nG); for (let i = 0; i < nG; i++) { grup[i] = a[i * 2]; jenis[i] = a[i * 2 + 1]; } } else { grup = new Uint32Array(buf, o, nG); o += 4 * nG; }
     const kepala = new Float32Array(buf, o, nB * 3); o += nB * 12;
     const induk = new Int8Array(buf, o, nB); o += (nB + 3) & ~3;
     const v = new Uint8Array(buf, o, nV * 24); o += nV * 24;
-    const idx = new Uint16Array(buf, o, nI);
-    return { nV, nI, nB, kt, grup, kepala, induk, v, idx };
+    const idx = new Uint16Array(buf, o, nI); let morf = null;
+    if (naya) { o += (nI * 2 + 3) & ~3; const n = dv.getUint32(o, true), nT = dv.getUint32(o + 4, true); o += 8; const sk = new Float32Array(buf.slice(o, o + n * 4)); o += n * 4; morf = { n, nT, sk, d: new Int8Array(buf, o, n * nT * 4) }; }
+    return { nV, nI, nB, kt, grup, kepala, induk, v, idx, naya, jenis, morf };
   }
   function bacaBenda(buf) {
     const dv = new DataView(buf); const n = dv.getUint32(4, true); let o = 8; const out = [];
@@ -78,7 +80,7 @@ const P3 = (() => {
       if (!gl) throw new Error('WebGL2 tidak tersedia');
       const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h) + '\n' + s.slice(0, 200)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); } return { p, u }; };
       this.badan = prog(shader['badan.vert'], shader['badan.frag']); this.peta = prog(shader['peta.vert'], shader['peta.frag']); this.benda = prog(shader['benda.vert'], shader['benda.frag']);
-      this.petaBenda = prog(shader['benda.vert'], shader['peta.frag']); this.lantai = prog(shader['lantai.vert'], shader['lantai.frag']); this.latar = prog(shader['latar.vert'], shader['latar.frag']);
+      this.petaBenda = prog(shader['benda.vert'], shader['peta.frag']); this.lantai = prog(shader['lantai.vert'], shader['lantai.frag']); this.latar = prog(shader['latar.vert'], shader['latar.frag']); this.anime = prog(shader['anime.vert'], shader['anime.frag']);
       this.N = 1024; this.fb = gl.createFramebuffer(); this.tp = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tp); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, this.N, this.N);
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.tp, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
@@ -86,7 +88,7 @@ const P3 = (() => {
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb2); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.tt, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       this.segi = gl.createVertexArray(); gl.bindVertexArray(this.segi); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
-      this.M = new Float32Array(12 * 60); this.model = {}; this.mesh = [];
+      this.M = new Float32Array(12 * 68); this.model = {}; this.mesh = [];
     }
     muatModel(nama, buf, gambar) {   // gambar: {badan, badan_n, kepala, kepala_n, rambut?}
       const gl = this.gl, m = bacaModel(buf); m.vao = gl.createVertexArray(); gl.bindVertexArray(m.vao);
@@ -97,8 +99,12 @@ const P3 = (() => {
       gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
       const ub = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ub); gl.bufferData(gl.ARRAY_BUFFER, uvf, gl.STATIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
       const ab = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ab); gl.bufferData(gl.ARRAY_BUFFER, m.v, gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 24, 8); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, false, 24, 16); gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 4, gl.UNSIGNED_BYTE, true, 24, 20);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, 24, 8); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, false, 24, 16); gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 4, gl.UNSIGNED_BYTE, true, 24, 20);
       const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW); gl.bindVertexArray(null);
+      if (m.naya) {   // susunan kedua untuk muka: posisi yang sama + geseran ekspresi
+        m.vaoMuka = gl.createVertexArray(); gl.bindVertexArray(m.vaoMuka); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, ub); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, ab); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, 24, 8); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, false, 24, 16); gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 4, gl.UNSIGNED_BYTE, true, 24, 20);
+        m.morf.vb = gl.createBuffer(); m.morf.a = new Float32Array(m.morf.nT * 3); gl.bindBuffer(gl.ARRAY_BUFFER, m.morf.vb); gl.bufferData(gl.ARRAY_BUFFER, m.morf.a, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bindVertexArray(null);
+      }
       const tex = im => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 4); return t; };
       m.tex = {}; m.peta = {}; for (const k in gambar) if (k.endsWith('_o')) m.peta[k] = this.bacaPeta(gambar[k]); else m.tex[k] = tex(gambar[k]); this.model[nama] = m;
     }
@@ -122,7 +128,7 @@ const P3 = (() => {
       const VP = mul(persp(fov, asp, d * 0.2, d * 3 + 400), lihat(mata, pusat, [0, 0, 1]));
       // kotak badan tepat di tengah gambar, sedikit ke atas
       let bw = 9, at = -9; for (let i = 0; i < 8; i++) { const x = pusat[0] + (i & 1 ? 1 : -1) * ukur[0], y = pusat[1] + (i & 2 ? 1 : -1) * ukur[1], z = pusat[2] + (i & 4 ? 1 : -1) * ukur[2]; const cy = (VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / (VP[3] * x + VP[7] * y + VP[11] * z + VP[15]); bw = Math.min(bw, cy); at = Math.max(at, cy); }
-      const gsr = -(at + bw) / 2 + Math.min(0.10, Math.max(0, 1 - (at - bw) / 2) * 0.35); for (let c = 0; c < 4; c++) VP[c * 4 + 1] += gsr * VP[c * 4 + 3];
+      const gsr = -(at + bw) / 2 + Math.min(0.10, Math.max(0, 1 - (at - bw) / 2) * 0.35); for (let c = 0; c < 4; c++) VP[c * 4 + 1] += gsr * VP[c * 4 + 3]; for (let c = 0; c < 4; c++) { VP[c * 4] += (o.geserX || 0) * VP[c * 4 + 3]; VP[c * 4 + 1] += (o.geserY || 0) * VP[c * 4 + 3]; }
       let sisi = 1; for (const b of g.benda) if (b.mesh === 2 && b.m[0] * Math.cos(yaw0 + 40 * D2R) + b.m[4] * Math.sin(yaw0 + 40 * D2R) > -0.1) sisi = -1;
       const yk = yaw; const kunci = arah(yk + sisi * 40 * D2R, 50 * D2R), isi = arah(yk - sisi * 65 * D2R, 25 * D2R), tepi = arah(yk + 180 * D2R, 35 * D2R);
       const R = Math.hypot(...ukur) + 12; const CV = lihat([pusat[0] + kunci[0] * 400, pusat[1] + kunci[1] * 400, pusat[2] + kunci[2] * 400], pusat, [0, 0, 1]); const C = mul(orto(R, R, 400 - R * 1.6, 400 + R * 2.2), CV);
@@ -144,6 +150,7 @@ const P3 = (() => {
       gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); u = pakai(this.lantai); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uCahaya, false, C); gl.uniform4fv(u.uLantai, [pusat[0], pusat[1], rt * 1.5, 0]); gl.uniform4fv(u.uKotakTinggi, kt); gl.uniform4fv(u.uMode, mode); gl.uniform1i(u.uPeta, 2); gl.uniform1i(u.uTinggi, 3); gl.bindVertexArray(this.segi); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true); gl.disable(gl.BLEND);
       const gbBenda = (b, tembus) => { u = pakai(this.benda); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uCahaya, false, C); gl.uniform4fv(u.uGerak, b.m); gl.uniform3fv(u.uMata, mata); gl.uniform3fv(u.uArahKunci, kunci); gl.uniform3fv(u.uArahIsi, isi); gl.uniform4fv(u.uMode, mode); gl.uniform4fv(u.uKotakTinggi, kt); gl.uniform1f(u.uTembus, tembus); gl.uniform1i(u.uPeta, 2); gl.uniform1i(u.uTinggi, 3); gl.bindVertexArray(b.mesh.vao); gl.drawElements(gl.TRIANGLES, b.mesh.nI, gl.UNSIGNED_SHORT, 0); };
       for (const b of benda) if (b.id !== 2 && b.id !== 3) gbBenda(b, 1);
+      if (m.naya) { this.gambarNaya(o, m, M, VP, C, mata, kunci, tepi, mode, fov); gl.enable(gl.BLEND); for (const b of benda) if (b.id === 3) gbBenda(b, 1); for (const b of benda) if (b.id === 2) { const s = b.m[0] * cv[0] + b.m[4] * cv[1]; gl.enable(gl.CULL_FACE); gbBenda(b, s > 0.02 ? 0.16 : 1); gl.disable(gl.CULL_FACE); } gl.disable(gl.BLEND); gl.bindVertexArray(null); return; }
       // badan
       u = pakai(this.badan); gl.uniform4fv(u.uTulang, M); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uCahaya, false, C); gl.uniform3fv(u.uMata, mata); gl.uniform3fv(u.uArahKunci, kunci); gl.uniform3fv(u.uArahIsi, isi); gl.uniform3fv(u.uArahTepi, tepi); gl.uniform1i(u.uWarna, 0); gl.uniform1i(u.uDetail, 1); gl.uniform1i(u.uPeta, 2); gl.uniform1i(u.uOtot, 4); gl.bindVertexArray(m.vao);
       gl.enable(gl.CULL_FACE); let mulai = 0; ['badan', 'kepala', 'rambut', 'rambut'].forEach((nm, i) => { if (i >= m.grup.length || (i === 3 && mode[0] > 0.5)) return; const rambut = i >= 2; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, m.tex[nm]); if (!rambut) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, m.tex[nm + '_n']); gl.activeTexture(gl.TEXTURE4); this.susunOtot(m.peta[nm + '_o'], o.otot); gl.bindTexture(gl.TEXTURE_2D, m.peta[nm + '_o'].t); } gl.uniform4fv(u.uMode, [mode[0], mode[1], mode[2], rambut ? 0 : 1]);
@@ -154,6 +161,18 @@ const P3 = (() => {
       gl.bindVertexArray(null);
     }
   }
+  /** Naya: isi dua tingkat terang, lalu garis tepi (selubung dibalik), lalu mata & alis. morf = [[nomor, bobot], ..] */
+  Layar.prototype.gambarNaya = function (o, m, M, VP, C, mata, kunci, tepi, mode, fov) {
+    const gl = this.gl, F = m.morf; F.a.fill(0); for (const [k, b] of (o.morf || [])) { const q = b * F.sk[k] / 127, d = F.d, a = k * F.nT * 4; for (let i = 0; i < F.nT; i++) { F.a[i * 3] += d[a + i * 4] * q; F.a[i * 3 + 1] += d[a + i * 4 + 1] * q; F.a[i * 3 + 2] += d[a + i * 4 + 2] * q; } } gl.bindBuffer(gl.ARRAY_BUFFER, F.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, F.a);
+    gl.useProgram(this.anime.p); const u = this.anime.u; gl.uniform4fv(u.uTulang, M); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uCahaya, false, C); gl.uniform3fv(u.uMata, mata); gl.uniform3fv(u.uArahKunci, kunci); gl.uniform3fv(u.uArahTepi, tepi); gl.uniform1i(u.uWarna, 0); gl.uniform1i(u.uPeta, 2); gl.uniform1i(u.uOtot, 4);
+    const TX = ['badan', 'baju', 'lain', 'muka', 'rambut', 'muka'], JN = [[1, 0, 0, 1], [1, 0, 0, 1], [1, 0, 0, 0], [-1, 0, 0, 0], [.75, 1, 0, 0], [0, 0, 1, 0]];
+    const satu = (i, a, garis) => { const j = m.jenis[i], kain = j === 1; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, m.tex[TX[j]]); if (j < 2) { gl.activeTexture(gl.TEXTURE4); if (m.peta.badan_o) { this.susunOtot(m.peta.badan_o, o.otot); gl.bindTexture(gl.TEXTURE_2D, m.peta.badan_o.t); } } gl.uniform4fv(u.uJenis, j < 2 && !m.peta.badan_o ? [1, 0, 0, 0] : JN[j]); gl.uniform1f(u.uAlfa, kain ? (o.transparan ? 2 : 1) : 0); gl.uniform4fv(u.uMode, [mode[0], mode[1], mode[2], garis ? 1 : 0]);
+      gl.bindVertexArray(j === 3 || j === 5 ? m.vaoMuka : m.vao); if (kain && !o.transparan) { gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.colorMask(true, true, true, false); } gl.drawElements(gl.TRIANGLES, m.grup[i], gl.UNSIGNED_SHORT, a * 2); if (kain) { gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.colorMask(true, true, true, true); } };
+    gl.uniform1f(u.uGaris, 0); let a = 0; const awal = []; for (let i = 0; i < m.grup.length; i++) { awal.push(a); a += m.grup[i]; }
+    for (let i = 0; i < 5; i++) { if (m.jenis[i] === 1) gl.disable(gl.CULL_FACE); else gl.enable(gl.CULL_FACE); satu(i, awal[i], false); }
+    gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.uniform1f(u.uGaris, 2 * Math.tan(fov / 2) * (o.tebalGaris === undefined ? 0.0021 : o.tebalGaris)); for (let i = 0; i < 5; i++) satu(i, awal[i], true); gl.cullFace(gl.BACK); gl.uniform1f(u.uGaris, 0);
+    gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); satu(5, awal[5], false); gl.disable(gl.BLEND);
+  };
   /** Jarak kamera supaya kotak badan muat di layar. */
   function jarak(uk, yaw, el, fov, asp) {
     const c = arah(yaw, el), z = c, x = nrm(crs([0, 0, 1], z)), y = crs(z, x); const ty = Math.tan(fov / 2) * 0.90, tx = ty * asp; let d = 0;

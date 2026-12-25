@@ -4,7 +4,7 @@ precision highp float;
 layout(location=0) in vec3 aPos;
 layout(location=3) in vec4 aTulang;
 layout(location=4) in vec4 aBobot;
-uniform vec4 uTulang[180];
+uniform vec4 uTulang[204];
 uniform mat4 uVP;
 void main() {
     ivec4 b = ivec4(aTulang) * 3;

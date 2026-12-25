@@ -38,6 +38,13 @@ internal class Adegan {
     var cermin = false
     /** Kekuatan 16 kelompok otot (0..1), lihat [Otot]. */
     var otot: FloatArray = FloatArray(16)
+    /** Bobot ekspresi muka (hanya Naya), lihat [Ekspresi]. */
+    val ekspresi = FloatArray(Ekspresi.JUMLAH)
+    /** Geser gambar, dalam satuan setengah lebar / setengah tinggi layar. */
+    var geserX = 0f
+    var geserY = 0f
+    /** Tanpa latar studio: yang di belakang layar peraga tetap terlihat. */
+    var tembus = false
 }
 
 /** Matriks 4x4 kolom-mayor, sama dengan versi web (tools/peraga3d/web/peraga.js). */
@@ -103,7 +110,16 @@ private class PetaOtot(val n: Int, val piksel: IntArray, val tekstur: Int) {
     var terakhir: FloatArray? = null
 }
 
-private class ModelGl(val data: ModelData, val vao: Int, val warna: IntArray, val detail: IntArray, val otot: Array<PetaOtot>)
+private class ModelGl(
+    val data: ModelData, val vao: Int, val warna: IntArray, val detail: IntArray, val otot: Array<PetaOtot>, val muka: MukaGl? = null,
+)
+
+/** Muka Naya: titik yang sama, ditambah geseran ekspresi yang disusun ulang setiap ekspresinya berubah. */
+private class MukaGl(val vao: Int, val penyangga: Int, n: Int) {
+    val geser = FloatArray(n * 3)
+    val isi: ByteBuffer = ByteBuffer.allocateDirect(n * 12).order(ByteOrder.nativeOrder())
+    val terakhir = FloatArray(Ekspresi.JUMLAH) { -1f }
+}
 
 private class BendaGl(val vao: Int, val nIndeks: Int)
 
@@ -206,6 +222,7 @@ internal class Penggambar(private val aset: AssetManager) {
     private val petaBenda = Program(teks("benda.vert"), teks("peta.frag"))
     private val lantai = Program(teks("lantai.vert"), teks("lantai.frag"))
     private val latar = Program(teks("latar.vert"), teks("latar.frag"))
+    private val anime by lazy { Program(teks("anime.vert"), teks("anime.frag")) }
 
     private val bayangan: Int
     private val fbBayangan: Int
@@ -259,11 +276,12 @@ internal class Penggambar(private val aset: AssetManager) {
         return a[0]
     }
 
-    private fun penyangga(jenis: Int, isi: ByteBuffer) {
+    private fun penyangga(jenis: Int, isi: ByteBuffer, pakai: Int = GLES20.GL_STATIC_DRAW): Int {
         val a = IntArray(1)
         GLES20.glGenBuffers(1, a, 0)
         GLES20.glBindBuffer(jenis, a[0])
-        GLES20.glBufferData(jenis, isi.remaining(), isi, GLES20.GL_STATIC_DRAW)
+        GLES20.glBufferData(jenis, isi.remaining(), isi, pakai)
+        return a[0]
     }
 
     private fun atribut(i: Int, n: Int, jenis: Int, normal: Boolean, langkah: Int, geser: Int) {
@@ -374,6 +392,7 @@ internal class Penggambar(private val aset: AssetManager) {
     private fun muatModel(nama: String): ModelGl = model.getOrPut(nama) {
         val d = ModelData(byte("$nama.bin"))
         check(d.nTulang <= MAKS_TULANG) { "Tulang terlalu banyak" }
+        if (d.jenis != null) return@getOrPut muatNaya(d)
         val v = vaoBaru()
         penyangga(GLES20.GL_ARRAY_BUFFER, d.posisi)
         atribut(0, 3, GLES20.GL_FLOAT, false, 0, 0)
@@ -396,6 +415,36 @@ internal class Penggambar(private val aset: AssetManager) {
             intArrayOf(tekstur("${k}_badan_n"), tekstur("${k}_kepala_n")),
             arrayOf(petaOtot("${k}_badan_o"), petaOtot("${k}_kepala_o")),
         )
+    }
+
+    private fun muatNaya(d: ModelData): ModelGl {
+        GLES30.glBindVertexArray(0)
+        val titik = penyangga(GLES20.GL_ARRAY_BUFFER, d.posisi)
+        val uv = penyangga(GLES20.GL_ARRAY_BUFFER, d.uv)
+        val lain = penyangga(GLES20.GL_ARRAY_BUFFER, d.atribut)
+        val indeks = penyangga(GLES20.GL_ELEMENT_ARRAY_BUFFER, d.indeks)
+        fun susun(): Int {
+            val v = vaoBaru()
+            GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, titik)
+            atribut(0, 3, GLES20.GL_FLOAT, false, 0, 0)
+            GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, uv)
+            atribut(2, 2, GLES20.GL_FLOAT, false, 0, 0)
+            GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, lain)
+            atribut(1, 4, GLES20.GL_BYTE, true, ModelData.LANGKAH, 8)
+            atribut(3, 4, GLES20.GL_UNSIGNED_BYTE, false, ModelData.LANGKAH, 16)
+            atribut(4, 4, GLES20.GL_UNSIGNED_BYTE, true, ModelData.LANGKAH, 20)
+            GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, indeks)
+            return v
+        }
+        val badan = susun()
+        val muka = susun()
+        val kosong = ByteBuffer.allocateDirect(d.nTitikMuka * 12).order(ByteOrder.nativeOrder())
+        val geser = penyangga(GLES20.GL_ARRAY_BUFFER, kosong, GLES20.GL_DYNAMIC_DRAW)
+        atribut(5, 3, GLES20.GL_FLOAT, false, 0, 0)
+        GLES30.glBindVertexArray(0)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        val warna = IntArray(TEKSTUR_NAYA.size) { tekstur("n_" + TEKSTUR_NAYA[it]) }
+        return ModelGl(d, badan, warna, IntArray(0), arrayOf(petaOtot("n_badan_o")), MukaGl(muka, geser, d.nTitikMuka))
     }
 
     /** Tanya langsung ke layar yang sedang aktif, karena ada HP yang mengaku bisa padahal tidak. */
@@ -431,6 +480,10 @@ internal class Penggambar(private val aset: AssetManager) {
         val atas = floatArrayOf(0f, 0f, 1f)
         val vp = M4.kali(M4.perspektif(fov, asp, jarak * 0.2f, jarak * 3f + 400f), M4.lihat(mata, pusat, atas))
         tengahkan(vp, pusat, ukuran)
+        for (k in 0..3) {
+            vp[k * 4] += o.geserX * vp[k * 4 + 3]
+            vp[k * 4 + 1] += o.geserY * vp[k * 4 + 3]
+        }
 
         var sisi = 1f
         for (b in g.benda) {
@@ -473,7 +526,7 @@ internal class Penggambar(private val aset: AssetManager) {
         }
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, bidang)
         GLES20.glViewport(0, 0, lebar, tinggiLayar)
-        GLES20.glClearColor(0f, 0f, 0f, 1f)
+        GLES20.glClearColor(0f, 0f, 0f, if (o.tembus) 0f else 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
         val gelap = if (o.gelap) 1f else 0f
         val sorot = o.modeOtot * 0.96f
@@ -482,12 +535,14 @@ internal class Penggambar(private val aset: AssetManager) {
         GLES20.glActiveTexture(GLES20.GL_TEXTURE3)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tinggi)
 
-        GLES20.glDisable(GLES20.GL_DEPTH_TEST)
-        latar.pakai()
-        latar.v4("uMode", o.modeOtot, sorot, gelap, 1f)
         GLES30.glBindVertexArray(segiVao)
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
-        GLES20.glEnable(GLES20.GL_DEPTH_TEST)
+        if (!o.tembus) {
+            GLES20.glDisable(GLES20.GL_DEPTH_TEST)
+            latar.pakai()
+            latar.v4("uMode", o.modeOtot, sorot, gelap, 1f)
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+            GLES20.glEnable(GLES20.GL_DEPTH_TEST)
+        }
 
         GLES20.glEnable(GLES20.GL_BLEND)
         GLES20.glBlendFuncSeparate(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA, GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
@@ -523,6 +578,35 @@ internal class Penggambar(private val aset: AssetManager) {
         for (b in siap) if (b.id != MESH_DINDING && b.id != MESH_BOTOL) gambarBenda(b, 1f)
 
         // ── badan ──
+        if (m.muka != null) gambarNaya(o, m, m.muka, vp, cahaya, mata, kunci, tepi, sorot, gelap) else gambarOrang(o, m, vp, cahaya, mata, kunci, isi, tepi, sorot, gelap)
+
+        // ── benda tembus pandang ──
+        GLES20.glEnable(GLES20.GL_BLEND)
+        for (b in siap) if (b.id == MESH_BOTOL) gambarBenda(b, 1f)
+        for (b in siap) if (b.id == MESH_DINDING) {
+            // dilihat dari belakang dinding: dinding dibuat tembus supaya orangnya tetap terlihat
+            val s = b.m[0] * cv[0] + b.m[4] * cv[1]
+            GLES20.glEnable(GLES20.GL_CULL_FACE)
+            gambarBenda(b, if (s > 0.02f) 0.16f else 1f)
+            GLES20.glDisable(GLES20.GL_CULL_FACE)
+        }
+        GLES20.glDisable(GLES20.GL_BLEND)
+        GLES30.glBindVertexArray(0)
+        penghalus?.let {
+            if (!penghalusTeruji) while (GLES20.glGetError() != GLES20.GL_NO_ERROR) Unit
+            it.salinKeLayar()
+            if (!penghalusTeruji && GLES20.glGetError() != GLES20.GL_NO_ERROR) tanpaPenghalus()
+            penghalusTeruji = true
+        }
+    }
+
+    /** Peraga wanita dan pria (gaya nyata). */
+    private fun gambarOrang(
+        o: Adegan, m: ModelGl, vp: FloatArray, cahaya: FloatArray, mata: FloatArray, kunci: FloatArray, isi: FloatArray,
+        tepi: FloatArray, sorot: Float, gelap: Float,
+    ) {
+        // tepi tembus pandang lewat MSAA tidak mengisi alfa, jadi tidak dipakai kalau latarnya tembus
+        val halus = contoh > 1 && !o.tembus
         badan.pakai()
         badan.v4("uTulang", tulang, m.data.nTulang * 3)
         badan.m4("uVP", vp)
@@ -553,7 +637,7 @@ internal class Penggambar(private val aset: AssetManager) {
             badan.v4("uMode", o.modeOtot, sorot, gelap, if (rambut) 0f else 1f)
             if (rambut) {
                 GLES20.glDisable(GLES20.GL_CULL_FACE)
-                if (contoh > 1) {
+                if (halus) {
                     GLES20.glEnable(GLES20.GL_SAMPLE_ALPHA_TO_COVERAGE)
                     GLES20.glColorMask(true, true, true, false)
                     badan.f("uAlfa", 0.30f)
@@ -571,25 +655,99 @@ internal class Penggambar(private val aset: AssetManager) {
             }
         }
         GLES20.glDisable(GLES20.GL_CULL_FACE)
+    }
 
-        // ── benda tembus pandang ──
+    /** Naya: isi dengan dua tingkat terang, lalu garis tepi (selubung yang dibalik), terakhir mata dan alis. */
+    private fun gambarNaya(
+        o: Adegan, m: ModelGl, muka: MukaGl, vp: FloatArray, cahaya: FloatArray, mata: FloatArray, kunci: FloatArray,
+        tepi: FloatArray, sorot: Float, gelap: Float,
+    ) {
+        val d = m.data
+        val jenis = d.jenis ?: return
+        val halus = contoh > 1 && !o.tembus
+        susunMuka(d, muka, o.ekspresi)
+        anime.pakai()
+        anime.v4("uTulang", tulang, d.nTulang * 3)
+        anime.m4("uVP", vp)
+        anime.m4("uCahaya", cahaya)
+        anime.v3("uMata", mata)
+        anime.v3("uArahKunci", kunci)
+        anime.v3("uArahTepi", tepi)
+        anime.i("uWarna", 0)
+        anime.i("uPeta", 2)
+        anime.i("uOtot", 4)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE4)
+        susunOtot(m.otot[0], o.otot)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+
+        fun kelompok(i: Int, garis: Boolean) {
+            var mulai = 0
+            for (k in 0 until i) mulai += d.grup[k]
+            val j = jenis[i]
+            val kain = j == NAYA_BAJU
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, m.warna[if (j == NAYA_MATA) NAYA_MUKA else j])
+            when (j) {
+                NAYA_BADAN, NAYA_BAJU -> anime.v4("uJenis", 1f, 0f, 0f, 1f)
+                NAYA_LAIN -> anime.v4("uJenis", 1f, 0f, 0f, 0f)
+                NAYA_MUKA -> anime.v4("uJenis", -1f, 0f, 0f, 0f)
+                NAYA_RAMBUT -> anime.v4("uJenis", 0.75f, 1f, 0f, 0f)
+                else -> anime.v4("uJenis", 0f, 0f, 1f, 0f)
+            }
+            anime.f("uAlfa", if (!kain) 0f else if (halus) 1f else 2f)
+            anime.v4("uMode", o.modeOtot, sorot, gelap, if (garis) 1f else 0f)
+            GLES30.glBindVertexArray(if (j == NAYA_MUKA || j == NAYA_MATA) muka.vao else m.vao)
+            if (kain && halus) {
+                GLES20.glEnable(GLES20.GL_SAMPLE_ALPHA_TO_COVERAGE)
+                GLES20.glColorMask(true, true, true, false)
+            }
+            GLES20.glDrawElements(GLES20.GL_TRIANGLES, d.grup[i], GLES20.GL_UNSIGNED_SHORT, mulai * 2)
+            if (kain && halus) {
+                GLES20.glDisable(GLES20.GL_SAMPLE_ALPHA_TO_COVERAGE)
+                GLES20.glColorMask(true, true, true, true)
+            }
+        }
+
+        val pejal = jenis.indices.filter { jenis[it] != NAYA_MATA }
+        anime.f("uGaris", 0f)
+        for (i in pejal) {
+            if (jenis[i] == NAYA_BAJU) GLES20.glDisable(GLES20.GL_CULL_FACE) else GLES20.glEnable(GLES20.GL_CULL_FACE)
+            kelompok(i, false)
+        }
+        GLES20.glEnable(GLES20.GL_CULL_FACE)
+        GLES20.glCullFace(GLES20.GL_FRONT)
+        anime.f("uGaris", 2f * tan(FOV * D2R / 2f) * TEBAL_GARIS)
+        for (i in pejal) kelompok(i, true)
+        GLES20.glCullFace(GLES20.GL_BACK)
+        GLES20.glDisable(GLES20.GL_CULL_FACE)
+        anime.f("uGaris", 0f)
         GLES20.glEnable(GLES20.GL_BLEND)
-        for (b in siap) if (b.id == MESH_BOTOL) gambarBenda(b, 1f)
-        for (b in siap) if (b.id == MESH_DINDING) {
-            // dilihat dari belakang dinding: dinding dibuat tembus supaya orangnya tetap terlihat
-            val s = b.m[0] * cv[0] + b.m[4] * cv[1]
-            GLES20.glEnable(GLES20.GL_CULL_FACE)
-            gambarBenda(b, if (s > 0.02f) 0.16f else 1f)
-            GLES20.glDisable(GLES20.GL_CULL_FACE)
-        }
+        for (i in jenis.indices) if (jenis[i] == NAYA_MATA) kelompok(i, false)
         GLES20.glDisable(GLES20.GL_BLEND)
-        GLES30.glBindVertexArray(0)
-        penghalus?.let {
-            if (!penghalusTeruji) while (GLES20.glGetError() != GLES20.GL_NO_ERROR) Unit
-            it.salinKeLayar()
-            if (!penghalusTeruji && GLES20.glGetError() != GLES20.GL_NO_ERROR) tanpaPenghalus()
-            penghalusTeruji = true
+    }
+
+    /** Gabungkan ekspresi menjadi geseran tiap titik muka. */
+    private fun susunMuka(d: ModelData, muka: MukaGl, bobot: FloatArray) {
+        if (muka.terakhir.contentEquals(bobot)) return
+        bobot.copyInto(muka.terakhir)
+        val g = muka.geser
+        g.fill(0f)
+        for (k in 0 until min(d.nMorf, bobot.size)) {
+            if (bobot[k] == 0f) continue
+            val q = bobot[k] * d.skalaMorf[k] / 127f
+            var a = k * d.nTitikMuka * 4
+            var i = 0
+            while (i < g.size) {
+                g[i] += d.morf[a] * q
+                g[i + 1] += d.morf[a + 1] * q
+                g[i + 2] += d.morf[a + 2] * q
+                a += 4
+                i += 3
+            }
         }
+        muka.isi.position(0)
+        muka.isi.asFloatBuffer().put(g)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, muka.penyangga)
+        GLES20.glBufferSubData(GLES20.GL_ARRAY_BUFFER, 0, g.size * 4, muka.isi)
     }
 
     /** Penghalus tepi tidak jalan di HP ini: gambar langsung ke layar mulai frame berikutnya. */
@@ -653,7 +811,15 @@ internal class Penggambar(private val aset: AssetManager) {
     }
 
     companion object {
-        const val MAKS_TULANG = 60
+        const val MAKS_TULANG = 68       // sama dengan uTulang[204] di shader
+        private const val TEBAL_GARIS = 0.0021f
+        private const val NAYA_BADAN = 0
+        private const val NAYA_BAJU = 1
+        private const val NAYA_LAIN = 2
+        private const val NAYA_MUKA = 3
+        private const val NAYA_RAMBUT = 4
+        private const val NAYA_MATA = 5
+        private val TEKSTUR_NAYA = arrayOf("badan", "baju", "lain", "muka", "rambut")
         private const val UKURAN_BAYANGAN = 1024
         private const val UKURAN_TINGGI = 128
 

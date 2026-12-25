@@ -12,8 +12,8 @@ android {
         applicationId = "com.bugarku.app"
         minSdk = 21 // Android 5.0 ke atas
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.0"
+        versionCode = 4
+        versionName = "2.1"
     }
 
     // Kunci tanda tangan diambil dari GitHub Secrets (KEYSTORE_BASE64 dan KEYSTORE_PASSWORD).

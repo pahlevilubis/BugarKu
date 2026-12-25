@@ -73,6 +73,7 @@ import com.bugarku.app.data.jumlahItem
 import com.bugarku.app.data.jumlahUntuk
 import com.bugarku.app.data.rencanaSatu
 import com.bugarku.app.peraga.Otot
+import com.bugarku.app.peraga.Suasana
 import kotlinx.coroutines.delay
 
 val WarnaOtotUtama = Color(0xFFF2542D)
@@ -180,6 +181,7 @@ fun PeragaBerkendali(
     modifier: Modifier = Modifier,
     jalan: Boolean = true,
     sisi: Int = 0,
+    suasana: Suasana = suasanaUntuk(g),
 ) {
     var lambat by rememberSaveable { mutableStateOf(false) }
     var petunjuk by rememberSaveable { mutableStateOf(!Store.tahuPutar) }
@@ -196,7 +198,7 @@ fun PeragaBerkendali(
     Box(modifier) {
         Peraga3D(
             g, Modifier.fillMaxSize(), kendali = kendali, jalan = jalan, kecepatan = if (lambat) 0.45f else 1f,
-            modeOtot = Store.modeOtot, sisi = sisi, sudut = 26.dp, geserTegak = true,
+            modeOtot = Store.modeOtot, sisi = sisi, sudut = 26.dp, geserTegak = true, suasana = suasana,
         )
         Row(
             Modifier.align(Alignment.BottomStart).padding(10.dp),

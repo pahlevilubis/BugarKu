@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         bacaIntent(intent)
-        Mesin.panaskan(this, if (Store.peragaWanita) "wanita" else "pria")
+        Mesin.panaskan(this, Store.peraga)
         setContent {
             val gelap = when (Store.tema) {
                 "gelap" -> true
