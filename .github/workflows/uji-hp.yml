@@ -37,6 +37,8 @@ jobs:
           set -o pipefail
           ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
           cp app/build/outputs/apk/release/app-release.apk /tmp/uji.apk
+      - name: Siapkan pustaka gambar
+        run: pip install -q pillow
       - name: Uji
         uses: reactivecircus/android-emulator-runner@v2
         with:

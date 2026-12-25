@@ -120,6 +120,9 @@ const P3 = (() => {
       const yaw0 = k[0] * D2R, yaw = (k[0] + (o.yaw || 0)) * D2R, el = Math.max(1.5, Math.min(75, k[1] + (o.pitch || 0))) * D2R, pusat = [k[2], k[3], k[4]], ukur = [k[5], k[6], k[7]];
       const fov = 24 * D2R; const d = P3.jarak(ukur, yaw0, k[1] * D2R, fov, asp) / (o.zoom || 1); const cv = arah(yaw, el), mata = [pusat[0] + cv[0] * d, pusat[1] + cv[1] * d, pusat[2] + cv[2] * d];
       const VP = mul(persp(fov, asp, d * 0.2, d * 3 + 400), lihat(mata, pusat, [0, 0, 1]));
+      // kotak badan tepat di tengah gambar, sedikit ke atas
+      let bw = 9, at = -9; for (let i = 0; i < 8; i++) { const x = pusat[0] + (i & 1 ? 1 : -1) * ukur[0], y = pusat[1] + (i & 2 ? 1 : -1) * ukur[1], z = pusat[2] + (i & 4 ? 1 : -1) * ukur[2]; const cy = (VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / (VP[3] * x + VP[7] * y + VP[11] * z + VP[15]); bw = Math.min(bw, cy); at = Math.max(at, cy); }
+      const gsr = -(at + bw) / 2 + Math.min(0.10, Math.max(0, 1 - (at - bw) / 2) * 0.35); for (let c = 0; c < 4; c++) VP[c * 4 + 1] += gsr * VP[c * 4 + 3];
       let sisi = 1; for (const b of g.benda) if (b.mesh === 2 && b.m[0] * Math.cos(yaw0 + 40 * D2R) + b.m[4] * Math.sin(yaw0 + 40 * D2R) > -0.1) sisi = -1;
       const yk = yaw; const kunci = arah(yk + sisi * 40 * D2R, 50 * D2R), isi = arah(yk - sisi * 65 * D2R, 25 * D2R), tepi = arah(yk + 180 * D2R, 35 * D2R);
       const R = Math.hypot(...ukur) + 12; const CV = lihat([pusat[0] + kunci[0] * 400, pusat[1] + kunci[1] * 400, pusat[2] + kunci[2] * 400], pusat, [0, 0, 1]); const C = mul(orto(R, R, 400 - R * 1.6, 400 + R * 2.2), CV);

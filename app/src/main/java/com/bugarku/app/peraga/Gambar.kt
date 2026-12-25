@@ -362,6 +362,7 @@ internal class Penggambar(private val aset: AssetManager, private val adaMsaa: B
         val mata = floatArrayOf(pusat[0] + cv[0] * jarak, pusat[1] + cv[1] * jarak, pusat[2] + cv[2] * jarak)
         val atas = floatArrayOf(0f, 0f, 1f)
         val vp = M4.kali(M4.perspektif(fov, asp, jarak * 0.2f, jarak * 3f + 400f), M4.lihat(mata, pusat, atas))
+        tengahkan(vp, pusat, ukuran)
 
         var sisi = 1f
         for (b in g.benda) {
@@ -527,6 +528,23 @@ internal class Penggambar(private val aset: AssetManager, private val adaMsaa: B
             GLES30.glBindVertexArray(b.gl.vao)
             GLES20.glDrawElements(GLES20.GL_TRIANGLES, b.gl.nIndeks, GLES20.GL_UNSIGNED_SHORT, 0)
         }
+    }
+
+    /** Geser gambar supaya kotak badan tepat di tengah (sedikit ke atas, memberi tempat untuk tombol di bawah). */
+    private fun tengahkan(vp: FloatArray, pusat: FloatArray, uk: FloatArray) {
+        var bawah = Float.MAX_VALUE
+        var atas = -Float.MAX_VALUE
+        for (i in 0..7) {
+            val x = pusat[0] + if (i and 1 != 0) uk[0] else -uk[0]
+            val y = pusat[1] + if (i and 2 != 0) uk[1] else -uk[1]
+            val z = pusat[2] + if (i and 4 != 0) uk[2] else -uk[2]
+            val cy = (vp[1] * x + vp[5] * y + vp[9] * z + vp[13]) / (vp[3] * x + vp[7] * y + vp[11] * z + vp[15])
+            bawah = min(bawah, cy)
+            atas = max(atas, cy)
+        }
+        val sisa = (1f - (atas - bawah) / 2f).coerceIn(0f, 1f)
+        val geser = -(atas + bawah) / 2f + min(0.10f, sisa * 0.35f)
+        for (k in 0..3) vp[k * 4 + 1] += geser * vp[k * 4 + 3]
     }
 
     /** Balik sumbu Y dunia (kiri <-> kanan) untuk [n] matriks 3x4. */
