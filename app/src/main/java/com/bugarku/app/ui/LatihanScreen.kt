@@ -240,6 +240,7 @@ fun BarisGerakan(g: Gerakan, jumlah: String, keterangan: String? = null, onClick
             Text(
                 keterangan ?: "${Isi.namaKategori(g.kat)} · ${NAMA_LEVEL[(g.level - 1).coerceIn(0, 2)]}",
                 style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         if (g.ringan) {

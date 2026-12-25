@@ -105,6 +105,58 @@ private class ModelGl(val data: ModelData, val vao: Int, val warna: IntArray, va
 
 private class BendaGl(val vao: Int, val nIndeks: Int)
 
+/** Bidang gambar multisample (4 contoh per piksel) yang lalu disalin ke layar dengan tepi halus. */
+private class Penghalus {
+    val contoh: Int
+    private var fb = 0
+    private var warna = 0
+    private var dalam = 0
+    private var lebar = 0
+    private var tinggi = 0
+
+    init {
+        val n = IntArray(1)
+        GLES20.glGetIntegerv(GLES30.GL_MAX_SAMPLES, n, 0)
+        contoh = min(4, n[0])
+    }
+
+    fun siapkan(w: Int, h: Int): Int {
+        if (contoh < 2) return 0
+        if (fb != 0 && w == lebar && h == tinggi) return fb
+        val a = IntArray(2)
+        if (fb != 0) {
+            GLES20.glDeleteFramebuffers(1, intArrayOf(fb), 0)
+            GLES20.glDeleteRenderbuffers(2, intArrayOf(warna, dalam), 0)
+        }
+        GLES20.glGenRenderbuffers(2, a, 0)
+        warna = a[0]
+        dalam = a[1]
+        GLES20.glBindRenderbuffer(GLES20.GL_RENDERBUFFER, warna)
+        GLES30.glRenderbufferStorageMultisample(GLES20.GL_RENDERBUFFER, contoh, GLES30.GL_RGBA8, w, h)
+        GLES20.glBindRenderbuffer(GLES20.GL_RENDERBUFFER, dalam)
+        GLES30.glRenderbufferStorageMultisample(GLES20.GL_RENDERBUFFER, contoh, GLES30.GL_DEPTH_COMPONENT24, w, h)
+        GLES20.glGenFramebuffers(1, a, 0)
+        fb = a[0]
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fb)
+        GLES20.glFramebufferRenderbuffer(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_RENDERBUFFER, warna)
+        GLES20.glFramebufferRenderbuffer(GLES20.GL_FRAMEBUFFER, GLES20.GL_DEPTH_ATTACHMENT, GLES20.GL_RENDERBUFFER, dalam)
+        val s = GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER)
+        check(s == GLES20.GL_FRAMEBUFFER_COMPLETE) { "Penghalus tepi gagal: $s" }
+        lebar = w
+        tinggi = h
+        return fb
+    }
+
+    fun salinKeLayar() {
+        if (contoh < 2) return
+        GLES20.glBindFramebuffer(GLES30.GL_READ_FRAMEBUFFER, fb)
+        GLES20.glBindFramebuffer(GLES30.GL_DRAW_FRAMEBUFFER, 0)
+        GLES30.glBlitFramebuffer(0, 0, lebar, tinggi, 0, 0, lebar, tinggi, GLES20.GL_COLOR_BUFFER_BIT, GLES20.GL_NEAREST)
+        GLES30.glInvalidateFramebuffer(GLES30.GL_READ_FRAMEBUFFER, 2, intArrayOf(GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_DEPTH_ATTACHMENT), 0)
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
+    }
+}
+
 private class Program(vert: String, frag: String) {
     val id: Int = GLES20.glCreateProgram()
     private val lokasi = HashMap<String, Int>()
@@ -140,7 +192,11 @@ private class Program(vert: String, frag: String) {
  * Penggambar peraga 3D dengan OpenGL ES 3.0. Semua fungsi harus dipanggil dari utas GL
  * dengan konteks yang sedang aktif. Shader-nya ada di assets/peraga/shader.
  */
-internal class Penggambar(private val aset: AssetManager, private val adaMsaa: Boolean) {
+internal class Penggambar(private val aset: AssetManager, msaaLayar: Boolean) {
+    /** Penghalus tepi buatan sendiri, dipakai kalau layar HP tidak menyediakannya. */
+    private val penghalus = if (msaaLayar) null else Penghalus()
+    private val contoh = if (msaaLayar) 4 else penghalus?.contoh ?: 0
+
     private val badan = Program(teks("badan.vert"), teks("badan.frag"))
     private val peta = Program(teks("peta.vert"), teks("peta.frag"))
     private val benda = Program(teks("benda.vert"), teks("benda.frag"))
@@ -398,7 +454,7 @@ internal class Penggambar(private val aset: AssetManager, private val adaMsaa: B
         kedalaman(fbTinggi, UKURAN_TINGGI, dariBawah, m, siap)
 
         // ── layar ──
-        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, penghalus?.siapkan(lebar, tinggiLayar) ?: 0)
         GLES20.glViewport(0, 0, lebar, tinggiLayar)
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
@@ -466,9 +522,11 @@ internal class Penggambar(private val aset: AssetManager, private val adaMsaa: B
         GLES20.glEnable(GLES20.GL_CULL_FACE)
         var mulai = 0
         for (i in m.data.grup.indices) {
-            val rambut = i == 2
+            // 0 badan, 1 kepala, 2 kuncir, 3 helai rambut di kulit kepala & bulu mata (tidak dipakai di mode otot)
+            val rambut = i >= 2
+            if (i == 3 && o.modeOtot > 0.5f) break
             GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
-            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, m.warna[i])
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, m.warna[min(i, 2)])
             if (!rambut) {
                 GLES20.glActiveTexture(GLES20.GL_TEXTURE1)
                 GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, m.detail[i])
@@ -478,7 +536,7 @@ internal class Penggambar(private val aset: AssetManager, private val adaMsaa: B
             badan.v4("uMode", o.modeOtot, sorot, gelap, if (rambut) 0f else 1f)
             if (rambut) {
                 GLES20.glDisable(GLES20.GL_CULL_FACE)
-                if (adaMsaa) {
+                if (contoh > 1) {
                     GLES20.glEnable(GLES20.GL_SAMPLE_ALPHA_TO_COVERAGE)
                     GLES20.glColorMask(true, true, true, false)
                     badan.f("uAlfa", 0.30f)
@@ -509,6 +567,7 @@ internal class Penggambar(private val aset: AssetManager, private val adaMsaa: B
         }
         GLES20.glDisable(GLES20.GL_BLEND)
         GLES30.glBindVertexArray(0)
+        penghalus?.salinKeLayar()
     }
 
     private fun kedalaman(fb: Int, n: Int, vp: FloatArray, m: ModelGl, daftar: List<BendaSiap>) {

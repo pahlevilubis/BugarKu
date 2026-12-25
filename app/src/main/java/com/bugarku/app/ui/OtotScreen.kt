@@ -1,9 +1,10 @@
 package com.bugarku.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,8 +23,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bugarku.app.data.Isi
 import com.bugarku.app.data.Store
@@ -31,7 +36,6 @@ import com.bugarku.app.data.teksJumlah
 import com.bugarku.app.peraga.Otot
 
 /** Peta otot: pilih otot, badannya berputar memperlihatkan letaknya, dan muncul gerakan yang melatihnya. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PetaOtot(aksi: Aksi) {
     val cs = MaterialTheme.colorScheme
@@ -50,21 +54,20 @@ fun PetaOtot(aksi: Aksi) {
     }
     val nilai = remember(otot) { Otot.nilai(listOf(otot), emptyList()) }
     val daftar = remember(otot) { Isi.untukOtot(otot) }
-    val tinggi = (LocalConfiguration.current.screenHeightDp * 0.42f).dp.coerceIn(240.dp, 440.dp)
+    val tinggi = (LocalConfiguration.current.screenHeightDp * 0.44f).dp.coerceIn(330.dp, 470.dp)
 
     Column(Modifier.fillMaxSize()) {
-        Peraga3D(
-            GERAK_DIAM, nilai, Modifier.fillMaxWidth().height(tinggi).padding(horizontal = 18.dp),
-            kendali = kendali, modeOtot = true, geserTegak = true, sudut = 26.dp,
-        )
-        LazyColumn(contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp)) {
-            item(key = "pilihan") {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Otot.entries.forEach { o ->
-                        Pilihan(o.nama.substringBefore(" ("), o == otot, { kunci = o.kunci })
-                    }
-                }
-                Text(otot.nama, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 18.dp))
+        Box(Modifier.fillMaxWidth().height(tinggi).padding(horizontal = 18.dp)) {
+            Peraga3D(
+                GERAK_DIAM, nilai, Modifier.fillMaxSize(),
+                kendali = kendali, modeOtot = true, geserTegak = true, sudut = 26.dp,
+            )
+            KolomOtot("Depan", Otot.entries.filter { !it.belakang }, otot, Modifier.align(Alignment.CenterStart)) { kunci = it.kunci }
+            KolomOtot("Belakang", Otot.entries.filter { it.belakang }, otot, Modifier.align(Alignment.CenterEnd), kanan = true) { kunci = it.kunci }
+        }
+        LazyColumn(contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 24.dp)) {
+            item(key = "judul") {
+                Text(otot.nama, style = MaterialTheme.typography.titleLarge)
                 Text(
                     "${daftar.size} gerakan untuk otot ini", style = MaterialTheme.typography.bodyMedium,
                     color = cs.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp),
@@ -78,6 +81,30 @@ fun PetaOtot(aksi: Aksi) {
                 ) { aksi.buka(Layar.DetailGerakan(g.id)) }
                 HorizontalDivider(color = cs.outlineVariant, modifier = Modifier.padding(start = 106.dp))
             }
+        }
+    }
+}
+
+/** Daftar otot di sisi badan, seperti bagan anatomi. */
+@Composable
+private fun KolomOtot(judul: String, daftar: List<Otot>, pilih: Otot, modifier: Modifier, kanan: Boolean = false, onPilih: (Otot) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Column(
+        modifier.padding(horizontal = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalAlignment = if (kanan) Alignment.End else Alignment.Start,
+    ) {
+        Text(judul, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant, modifier = Modifier.padding(horizontal = 6.dp))
+        daftar.forEach { o ->
+            val aktif = o == pilih
+            Text(
+                o.nama.substringBefore(" ("),
+                style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                color = if (aktif) cs.onPrimary else cs.onSurface,
+                modifier = Modifier.clip(CircleShape)
+                    .background(if (aktif) cs.primary else cs.surfaceContainerLowest.copy(alpha = 0.82f))
+                    .clickable { onPilih(o) }.padding(horizontal = 12.dp, vertical = 7.dp),
+            )
         }
     }
 }

@@ -148,7 +148,7 @@ object Mesin {
             }
             try {
                 penggambar = Penggambar(app.assets, adaMsaa()).also { it.siapkan(model) }
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 Log.e(TAG, "Gagal memuat peraga", e)
                 penggambar = null
             }
@@ -222,8 +222,10 @@ object Mesin {
             lagi = true
             try {
                 gambar(v)
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 Log.e(TAG, "Gagal menggambar ${v.gerakKini}", e)
+                // shader atau tekstur tidak bisa dimuat di HP ini: pakai gambar diam saja
+                if (penggambar == null) gagal = true
                 v.permukaan?.let { EGL14.eglDestroySurface(layar, it) }
                 v.permukaan = null
                 aktif.remove(v)

@@ -54,7 +54,7 @@ internal class ModelData(isi: ByteArray) {
     val nIndeks: Int
     val nTulang: Int
 
-    /** Banyak indeks tiap bahan: badan, kepala, (rambut). */
+    /** Banyak indeks tiap bagian: badan, kepala, (kuncir, helai rambut lain). */
     val grup: IntArray
     val kepala: FloatArray
     val induk: IntArray

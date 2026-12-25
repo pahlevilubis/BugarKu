@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Uji BugarKu di emulator: buka halaman utama, putar peraga 3D, ubah sesi, jalankan latihan, simpan tangkapan layar."""
-import io, os, re, subprocess, sys, time, xml.etree.ElementTree as ET
+import io, os, re, subprocess, warnings, sys, time, xml.etree.ElementTree as ET
 
+warnings.simplefilter('ignore')
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 PKG = 'com.bugarku.app'
@@ -133,14 +134,12 @@ kembali(); ketuk('^Keluar$'); kembali()
 
 # ── latihan sendiri ──
 ketuk('Buat latihan sendiri'); foto('26-latihanku')
-ketuk('Tambah gerakan'); ketuk('Pilih Push Up$'); ketuk('Pilih Push Up Dinding'); foto('27-tambah')
+ketuk('^Tambah gerakan$'); ketuk('Pilih Push Up$'); ketuk('Pilih Push Up Dinding'); foto('27-tambah')
 ketuk('Selesai · 2'); foto('28-latihanku-isi')
 kembali()
 
 # ── pengaturan ──
 ketuk('^Atur$'); geser(360, 1200, 360, 700); foto('29-atur')
-ketuk('^Pria$', ke=-1) if False else None
-sh('logcat -d > /dev/null')
 p = cari('^Pria$', ke=1)
 if p: sh('input tap %d %d' % p[1]); time.sleep(1)
 foto('30-atur-pria')
