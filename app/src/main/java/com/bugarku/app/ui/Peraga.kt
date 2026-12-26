@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -196,33 +197,7 @@ fun Peraga3D(
     }
 
     Box(if (latar) modifier.clip(RoundedCornerShape(sudut)).background(latarPeraga()) else modifier) {
-        AndroidView(
-            factory = { ctx ->
-                TextureView(ctx).apply {
-                    isOpaque = latar
-                    surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-                        override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) {
-                            Mesin.pasang(ctx, t, st)
-                        }
-
-                        override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) {
-                            Mesin.bangunkan(t, paksa = true)
-                        }
-
-                        override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
-                            Mesin.lepas(ctx, t, st)
-                            tampil = false
-                            return false // dibebaskan oleh utas GL setelah selesai dipakai
-                        }
-
-                        override fun onSurfaceTextureUpdated(st: SurfaceTexture) {
-                            if (!tampil) tampil = true
-                        }
-                    }
-                }
-            },
-            modifier = if (latar) Modifier.fillMaxSize() else Modifier.fillMaxSize().alpha(1f - pudar),
-        )
+        LayarGl(t, buram = latar, if (latar) Modifier.fillMaxSize() else Modifier.fillMaxSize().alpha(1f - pudar)) { tampil = it }
         if (pudar > 0.01f && (latar || Mesin.gagal)) {
             GambarGerakan(id, Modifier.fillMaxSize().alpha(pudar), sudut = 0.dp, latar = latar)
         }
@@ -235,6 +210,45 @@ fun Peraga3D(
             )
         }
     }
+}
+
+/** Tempat menggambar satu [Tampilan]. [siap] dipanggil dengan true begitu gambar pertamanya terlihat. */
+@Composable
+internal fun LayarGl(t: Tampilan, buram: Boolean, modifier: Modifier = Modifier, siap: (Boolean) -> Unit) {
+    val kabari by rememberUpdatedState(siap)
+    AndroidView(
+        factory = { ctx ->
+            TextureView(ctx).apply {
+                isOpaque = buram
+                surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                    private var tampil = false
+
+                    override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) {
+                        Mesin.pasang(ctx, t, st)
+                    }
+
+                    override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) {
+                        Mesin.bangunkan(t, paksa = true)
+                    }
+
+                    override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
+                        Mesin.lepas(ctx, t, st)
+                        tampil = false
+                        kabari(false)
+                        return false // dibebaskan oleh utas GL setelah selesai dipakai
+                    }
+
+                    override fun onSurfaceTextureUpdated(st: SurfaceTexture) {
+                        if (!tampil) {
+                            tampil = true
+                            kabari(true)
+                        }
+                    }
+                }
+            }
+        },
+        modifier = modifier,
+    )
 }
 
 /**

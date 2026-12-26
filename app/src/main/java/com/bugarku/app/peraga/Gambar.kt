@@ -174,7 +174,7 @@ private class Penghalus {
     }
 }
 
-private class Program(vert: String, frag: String) {
+internal class Program(vert: String, frag: String) {
     val id: Int = GLES20.glCreateProgram()
     private val lokasi = HashMap<String, Int>()
 
@@ -200,6 +200,7 @@ private class Program(vert: String, frag: String) {
     fun m4(nama: String, m: FloatArray) = GLES20.glUniformMatrix4fv(l(nama), 1, false, m, 0)
     fun v4(nama: String, v: FloatArray, n: Int = v.size / 4) = GLES20.glUniform4fv(l(nama), n, v, 0)
     fun v4(nama: String, a: Float, b: Float, c: Float, d: Float) = GLES20.glUniform4f(l(nama), a, b, c, d)
+    fun v2(nama: String, a: Float, b: Float) = GLES20.glUniform2f(l(nama), a, b)
     fun v3(nama: String, v: FloatArray) = GLES20.glUniform3f(l(nama), v[0], v[1], v[2])
     fun f(nama: String, v: Float) = GLES20.glUniform1f(l(nama), v)
     fun i(nama: String, v: Int) = GLES20.glUniform1i(l(nama), v)

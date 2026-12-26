@@ -33,8 +33,8 @@ val PILIHAN_SUARA = listOf(
     PilihanSuara(SUARA_HP, "Suara HP", "Mesin bicara bawaan HP, bukan Naya"),
 )
 
-/** Satu rekaman di dalam berkas suara; [mulut] = pola gerak bibirnya. */
-private class Klip(val awal: Long, val panjang: Long, val ms: Int, val mulut: String)
+/** Satu rekaman di dalam berkas suara; [mulut] = pola bukaan bibirnya, [bentuk] = melebar atau membulat. */
+private class Klip(val awal: Long, val panjang: Long, val ms: Int, val mulut: String, val bentuk: String)
 
 /**
  * Pemutar rekaman suara Naya. Satu karakter suara = satu berkas assets/suara/<id>.ogg berisi semua rekaman yang
@@ -161,7 +161,7 @@ class Rekaman private constructor(private val app: Context, val id: String, priv
         fokuskan(true)
         m.start()
         pernahBunyi = true
-        Mulut.ikuti(isi.klip.mulut)
+        Mulut.ikuti(isi.klip.mulut, isi.klip.bentuk)
         Log.i(TAG, "$id: ${isi.kunci} (${m.duration}/${isi.klip.ms} ms)")
         // siapkan yang berikutnya selagi yang ini terdengar, supaya sambungannya rapat
         antrean.firstOrNull()?.let { berikut = it to siapkan(it) }
@@ -242,7 +242,7 @@ class Rekaman private constructor(private val app: Context, val id: String, priv
             val peta = HashMap<String, Klip>()
             for (k in akar.keys()) {
                 val a = akar.getJSONArray(k)
-                peta[k] = Klip(a.getLong(0), a.getLong(1), a.getInt(2), a.getString(3))
+                peta[k] = Klip(a.getLong(0), a.getLong(1), a.getInt(2), a.getString(3), a.optString(4))
             }
             Rekaman(app, id, peta)
         } catch (e: Exception) {

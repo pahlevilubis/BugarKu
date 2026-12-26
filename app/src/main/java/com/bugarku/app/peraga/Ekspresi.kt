@@ -87,16 +87,15 @@ internal object Ekspresi {
     }
 
     /**
-     * Sedang bicara sebesar [aktif] (0-1) dengan mulut terbuka [buka] (0-1) pada detik [t]. Senyum lebar yang mulutnya sudah
-     * terbuka diganti senyum tertutup dulu, supaya gerak bibirnya kelihatan.
+     * Sedang bicara sebesar [aktif] (0-1) dengan mulut terbuka [buka] (0-1) dan membulat sebesar [bulat] (0-1). Senyum lebar
+     * yang mulutnya sudah terbuka diganti senyum tertutup dulu, supaya gerak bibirnya kelihatan.
      */
-    fun bicara(aktif: Float, buka: Float, t: Float, w: FloatArray) {
+    fun bicara(aktif: Float, buka: Float, bulat: Float, w: FloatArray) {
         if (aktif <= 0f) return
         w[SENYUM] = max(w[SENYUM], 0.62f * w[GEMBIRA] * aktif) * (1f - 0.45f * buka)
         w[GEMBIRA] *= 1f - 0.9f * aktif
-        // sesekali bibirnya membulat, supaya tidak hanya buka-tutup
-        val bulat = 0.5f + 0.5f * sin(t * 9f)
-        w[A] = buka * (0.62f - 0.22f * bulat)
-        w[O] = w[O] * (1f - aktif) + buka * 0.30f * bulat
+        // "a, e, i" melebar, "o, u" membulat
+        w[A] = buka * (0.62f - 0.34f * bulat)
+        w[O] = w[O] * (1f - aktif) + buka * 0.44f * bulat
     }
 }

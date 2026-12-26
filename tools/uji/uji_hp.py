@@ -142,6 +142,13 @@ cek('beranda terbuka', cari('Ayo bergerak hari ini', 60) is not None, teks())
 if cari('Ayo bergerak hari ini', 5) is None: foto('00-gagal'); print('GAGAL'); sys.exit(1)
 foto('01-beranda', 4)
 cek('kartu sapa', cari('^Hari ini: ') is not None, teks())
+# gambar Naya di Beranda harus benar-benar hidup: rambutnya bergerak walaupun layar tidak disentuh
+def beda_gambar(a, b, kotak):
+    from PIL import Image, ImageChops
+    a, b = (Image.open(io.BytesIO(x)).convert('RGB').crop(kotak) for x in (a, b))
+    return sum(1 for p in ImageChops.difference(a, b).getdata() if sum(p) > 45)
+b1 = layar_png(); time.sleep(1.3); b2 = layar_png(); n = beda_gambar(b1, b2, (40, 300, 680, 740)); cek('gambar Naya di Beranda bergerak', n > 300, n)
+print('  mesin gambar:', [l.split(': ', 1)[-1] for l in sh('logcat -d -s Peraga3D').splitlines() if 'Peraga3D' in l])
 sh('input tap 560 560')
 sh('for i in 1 2 3 4 5 6; do screencap -p /data/local/tmp/b$i.png; done')
 for i in range(1, 7): open(f'{OUT}/01b-bicara-{i}.png', 'wb').write(adb('exec-out', 'cat', f'/data/local/tmp/b{i}.png', raw=True))
@@ -242,7 +249,7 @@ ketuk('^Atur$')
 for _ in range(8): geser(360, 1300, 360, 300, 200)
 ketuk('Tentang BugarKu'); foto('35-tentang')
 kembali(); ketuk('^Latihan$'); ketuk('^Gerakan$'); ketuk('^Push Up$'); foto('36-gelap-detail', 4)
-kembali()
+kembali(); ketuk('^Beranda$'); foto('36b-gelap-beranda-naya', 4); ketuk('^Latihan$')
 
 # ── gerakan dua sisi: peraga harus berganti sisi di tengah waktu ──
 sh(f'am start -n {PKG}/.MainActivity --es buka regang_pagi'); time.sleep(2); foto('37-sesi-regang')

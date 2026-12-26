@@ -19,6 +19,8 @@ import kotlin.math.exp
  * Satu layar peraga. Nilai yang ditulis dari UI dibaca utas GL saat menggambar frame berikutnya.
  */
 class Tampilan {
+    /** Bukan peraga 3D, melainkan gambar Naya yang hidup (lihat [Lukisan]). */
+    @Volatile var lukisan: Boolean = false
     @Volatile var gerak: String = "diam"
     @Volatile var model: String = "naya"
     @Volatile var jalan: Boolean = true
@@ -137,6 +139,7 @@ object Mesin {
     private var konteks: EGLContext = EGL14.EGL_NO_CONTEXT
     private var susunan: EGLConfig? = null
     private var penggambar: Penggambar? = null
+    private var lukisan: Lukisan? = null
     private val aktif = ArrayList<Tampilan>()
     private var terjadwal = false
     private var lalu = 0L
@@ -156,7 +159,7 @@ object Mesin {
         return Handler(u.looper).also { tangan = it }
     }
 
-    /** Muat model lebih awal (di utas GL) supaya layar pertama langsung tampil. */
+    /** Muat model lebih awal (di utas GL) supaya layar pertama langsung tampil. Gambar Naya di Beranda didahulukan. */
     fun panaskan(context: Context, model: String) {
         tangan(context).postDelayed({
             if (penggambar != null || !siapkan()) return@postDelayed
@@ -171,7 +174,7 @@ object Mesin {
                 Log.e(TAG, "Gagal memuat peraga", e)
                 penggambar = null
             }
-        }, 350)
+        }, if (model == "naya") 1500L else 350L)
     }
 
     fun pasang(context: Context, t: Tampilan, st: SurfaceTexture) {
@@ -251,7 +254,7 @@ object Mesin {
             } catch (e: Throwable) {
                 Log.e(TAG, "Gagal menggambar ${v.gerakKini}", e)
                 // shader atau tekstur tidak bisa dimuat di HP ini: pakai gambar diam saja
-                if (penggambar == null) gagal = true
+                if (v.lukisan && lukisan == null || !v.lukisan && penggambar == null) gagal = true
                 v.permukaan?.let { EGL14.eglDestroySurface(layar, it) }
                 v.permukaan = null
                 aktif.remove(v)
@@ -266,11 +269,16 @@ object Mesin {
             periksaKonteks()
             return
         }
-        val p = penggambar ?: Penggambar(app.assets).also { penggambar = it }
         val uk = IntArray(2)
         EGL14.eglQuerySurface(layar, s, EGL14.EGL_WIDTH, uk, 0)
         EGL14.eglQuerySurface(layar, s, EGL14.EGL_HEIGHT, uk, 1)
         if (uk[0] < 2 || uk[1] < 2) return
+        if (v.lukisan) {
+            (lukisan ?: Lukisan(app.assets).also { lukisan = it }).gambar(v, uk[0], uk[1])
+            if (!EGL14.eglSwapBuffers(layar, s)) periksaKonteks()
+            return
+        }
+        val p = penggambar ?: Penggambar(app.assets).also { penggambar = it }
         val g = p.gerak(v.model, v.gerakKini) ?: p.gerak(v.model, "diam") ?: return
         val a = v.adegan
         a.model = v.model
@@ -294,7 +302,7 @@ object Mesin {
         a.geserX = v.geserX
         a.geserY = v.geserY
         Ekspresi.hitung(v.suasana, v.waktuMuka, a.ekspresi)
-        Ekspresi.bicara(Mulut.bicara(), Mulut.buka(), v.waktuMuka, a.ekspresi)
+        Ekspresi.bicara(Mulut.bicara(), Mulut.buka(), Mulut.bulat(), a.ekspresi)
         p.gambar(a, uk[0], uk[1])
         if (!EGL14.eglSwapBuffers(layar, s)) periksaKonteks()
     }
@@ -305,6 +313,7 @@ object Mesin {
         if (e == EGL14.EGL_SUCCESS || e != EGL14.EGL_CONTEXT_LOST) return
         Log.w(TAG, "Konteks hilang, dibuat ulang")
         penggambar = null
+        lukisan = null
         EGL14.eglMakeCurrent(layar, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
         EGL14.eglDestroyContext(layar, konteks)
         konteks = EGL14.EGL_NO_CONTEXT

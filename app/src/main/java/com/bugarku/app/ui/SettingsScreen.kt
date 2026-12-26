@@ -74,7 +74,7 @@ import com.bugarku.app.notif.Pengingat
 
 private val NAMA_HARI = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
 
-const val VERSI = "2.3"
+const val VERSI = "2.4"
 
 fun teksJam(menit: Int): String = "%02d.%02d".format(menit / 60, menit % 60)
 

@@ -86,11 +86,35 @@ for v in SUARA:
     b = open(os.path.join(os.path.dirname(aset), "suara", f"{v}.ogg"), "rb").read()
     assert not perlu - set(isi), f"suara {v} belum merekam: {sorted(perlu - set(isi))}"
     o = 0
-    for k, (awal, panjang, ms, mulut) in isi.items():
+    for k, (awal, panjang, ms, mulut, bentuk) in isi.items():
         assert awal == o and b[awal:awal + 4] == b"OggS" and 200 < ms < 8000 and abs(len(mulut) * 40 - ms) <= 40, f"{v}: {k}"
+        assert len(bentuk) == len(mulut) and set(bentuk) <= set("012"), f"{v}: {k}: bentuk bibir"
         o += panjang
     assert o == len(b), f"suara {v}: ukuran tidak pas"
 
+# ── gambar Naya yang hidup di Beranda (tools/naya2d) ──
+naya = os.path.join(os.path.dirname(aset), "naya")
+su = json.load(open(os.path.join(naya, "susunan.json")))
+
+
+def ukuran_webp(nama):
+    b = open(os.path.join(naya, nama), "rb").read(40)
+    assert b[:4] == b"RIFF" and b[8:12] == b"WEBP", nama
+    if b[12:16] == b"VP8X":
+        return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")
+    assert b[12:16] == b"VP8 ", nama
+    return struct.unpack_from("<H", b, 26)[0] & 0x3FFF, struct.unpack_from("<H", b, 28)[0] & 0x3FFF
+
+
+assert ukuran_webp("badan.webp") == tuple(su["badan"][2:]) and ukuran_webp("wajah.webp") == tuple(su["wajah"])
+assert os.path.getsize(os.path.join(naya, "peta.bin")) == su["peta"][0] * su["peta"][1] * 8
+assert su["barisMulut"] + su["mulut"][3] * -(-27 // su["kolomMulut"]) == su["wajah"][1]
+lukisan = open(os.path.join(naskah.AKAR, "app/src/main/java/com/bugarku/app/peraga/Lukisan.kt"), encoding="utf-8").read()
+assert f"UKURAN_X = {su['lebar']}f" in lukisan and f"UKURAN_Y = {su['tinggi']}f" in lukisan
+for f in ("latar.webp", "diam.webp", "muka.webp", "naya.vert", "naya.frag"):
+    assert os.path.getsize(os.path.join(naya, f)) > 300, f
+
+print("OK: gambar hidup Naya")
 print(f"OK: {len(SUARA)} suara, masing-masing {len(perlu)} rekaman")
 print(f"OK: {len(gid)} gerakan (animasi 3D lengkap, 3 peraga), {len(sid)} sesi, {len(d['program'])} program, "
       f"{len(d['artikel'])} artikel, {len(d['tips'])} tips")

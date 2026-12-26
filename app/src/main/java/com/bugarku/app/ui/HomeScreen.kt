@@ -80,14 +80,11 @@ fun HomeScreen(aksi: Aksi) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Spacer(Modifier.height(8.dp))
-            Box {
-                Column {
-                    Text(
-                        if (Store.nama.isNotBlank()) "${salam()}, ${Store.nama}" else "${salam()}!",
-                        style = MaterialTheme.typography.titleMedium, color = cs.onSurfaceVariant,
-                    )
-                    Text("Ayo bergerak hari ini", style = MaterialTheme.typography.headlineMedium)
-                }
+            if (Store.peraga == "naya") {
+                Judul()
+                KartuNaya(aksi)
+            } else Box {
+                Judul()
                 // bagian atas kartu ini kosong (tempat kepala peraga), jadi boleh menumpuk judul
                 KartuSapa(aksi, Modifier.padding(top = 54.dp))
             }
@@ -140,7 +137,18 @@ fun HomeScreen(aksi: Aksi) {
     }
 }
 
-/** Peraga menyapa di Beranda, lengkap dengan ajakan untuk hari ini. Ketuk orangnya untuk disemangati. */
+@Composable
+private fun Judul() {
+    Column {
+        Text(
+            if (Store.nama.isNotBlank()) "${salam()}, ${Store.nama}" else "${salam()}!",
+            style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text("Ayo bergerak hari ini", style = MaterialTheme.typography.headlineMedium)
+    }
+}
+
+/** Peraga lain (bukan Naya) menyapa di Beranda, lengkap dengan ajakan untuk hari ini. Ketuk orangnya untuk disemangati. */
 @Composable
 private fun KartuSapa(aksi: Aksi, modifier: Modifier = Modifier) {
     val gelap = LocalGelap.current
