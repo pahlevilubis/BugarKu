@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.bugarku.app.data.Gerakan
 import com.bugarku.app.data.Store
 import java.time.LocalTime
 import kotlin.math.cos
@@ -30,51 +31,86 @@ import kotlin.random.Random
 /** Nilai otot kosong untuk gerakan yang bukan latihan (menyapa, minum, bersorak). */
 val TANPA_OTOT = FloatArray(16)
 
-/** Kata-kata peraga di berbagai saat. */
+/**
+ * Kata-kata peraga di berbagai saat. Semua kalimat di daftar-daftar ini juga direkam dalam suara Naya:
+ * setelah mengubahnya, rekam ulang dengan tools/suara (cek_data.py akan mengingatkan kalau ada yang belum direkam).
+ */
 object Ucapan {
     private val LATIHAN = listOf(
         "Bagus, pertahankan!",
         "Ayo, kamu bisa!",
         "Keren! Napasnya dijaga, ya.",
+        "Nah, gitu dong. Kuat banget kamu!",
         "Sedikit lagi, jangan berhenti!",
         "Pelan tapi benar, itu yang penting.",
+        "Aku suka semangatmu hari ini!",
         "Kuat! Lanjut terus!",
         "Perutnya dikencangkan, ya.",
+        "Makin berkeringat, kamu makin keren.",
         "Semangat! Keringat hari ini, sehat besok.",
+        "Aku temani sampai selesai, ya.",
         "Bahunya rileks, napas tetap jalan.",
+        "Rasakan ototnya bekerja. Enak, kan?",
         "Mantap! Kamu lebih kuat dari kemarin.",
+        "Jangan menyerah dulu, aku masih di sini.",
+    )
+    /** Untuk gerakan yang ditahan diam. */
+    private val TAHAN = listOf(
+        "Tahan di situ, ya. Bagus sekali.",
+        "Tetap tenang, napasnya jangan ditahan.",
+        "Kencangkan perutnya. Nah, begitu.",
+        "Jangan turun dulu. Kamu kuat, kok.",
+        "Bagus, pertahankan!",
+        "Aku temani sampai selesai, ya.",
     )
     private val PEREGANGAN = listOf(
         "Tarik napas pelan, lalu hembuskan.",
         "Rasakan tarikannya, jangan dipaksa.",
+        "Lemaskan bahunya. Nah, begitu.",
         "Santai saja, napasnya jangan ditahan.",
+        "Enak, kan? Tahan sebentar lagi.",
         "Pelan-pelan, nikmati regangannya.",
     )
     private val ISTIRAHAT = listOf(
         "Minum dulu, ya. Kamu hebat!",
         "Atur napas. Sebentar lagi lanjut!",
         "Capek itu tandanya badanmu bekerja.",
+        "Napas pelan-pelan. Aku tunggu, ya.",
         "Seteguk air dulu, lalu kita gas lagi!",
         "Goyangkan tangan dan kaki, biar rileks.",
+        "Istirahat dulu. Keringatmu keren, lho.",
     )
     private val SELESAI = listOf(
         "Selesai! Kamu keren banget!",
         "Hebat! Besok kita latihan lagi, ya.",
+        "Hebat banget kamu hari ini. Aku kagum!",
         "Mantap! Jangan lupa minum yang cukup.",
         "Yeay, beres! Aku bangga sama kamu.",
+        "Selesai! Besok ketemu aku lagi, ya?",
     )
     private val KETUK = listOf(
         "Ayo, kita mulai!",
         "Semangat! Aku temani, ya.",
+        "Hai! Kangen olahraga, ya?",
         "Lima menit saja sudah berarti.",
+        "Aku sudah siap. Kamu?",
         "Badan sehat, hati senang!",
         "Pilih satu latihan, yuk!",
     )
+    /** Perkenalan, dipakai juga sebagai contoh suara di menu Atur. */
+    const val KENALAN = "Hai, aku Naya. Keringatan bareng, yuk?"
 
-    fun latihan(regang: Boolean, ke: Int): String = (if (regang) PEREGANGAN else LATIHAN).let { it[ke.mod(it.size)] }
+    private val DIAM = setOf("plank", "plank_samping", "wall_sit")
+
+    fun latihan(g: Gerakan, ke: Int): String = when {
+        g.kat == "regang" -> PEREGANGAN
+        g.id in DIAM -> TAHAN
+        else -> LATIHAN
+    }.let { it[ke.mod(it.size)] }
+
     fun istirahat(ke: Int): String = ISTIRAHAT[ke.mod(ISTIRAHAT.size)]
     fun selesai(): String = SELESAI[Store.riwayat.size.mod(SELESAI.size)]
-    fun ketuk(ke: Int): String = KETUK[ke.mod(KETUK.size)]
+    fun ketuk(ke: Int): String = if (Store.peraga == "naya" && ke == 1) KENALAN else KETUK[ke.mod(KETUK.size)]
 
     /** Sapaan di Beranda, tergantung sudah latihan atau belum, runtutan hari, dan jam. */
     fun beranda(): String {

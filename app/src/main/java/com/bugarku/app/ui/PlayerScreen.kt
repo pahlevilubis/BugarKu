@@ -73,14 +73,30 @@ import com.bugarku.app.peraga.Suasana
 import java.time.LocalDate
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import kotlin.random.Random
 import kotlinx.coroutines.delay
 
 private enum class Fase { BERSIAP, KERJA, ISTIRAHAT, SELESAI }
 
-private fun ucapJumlah(l: Langkah): String {
-    val dasar = if (l.g.detik) "${l.n} detik" else "${l.n} kali"
-    return if (l.g.sisi) "$dasar tiap sisi" else dasar
+/** "90 detik" -> "1 menit", "30 detik". */
+private fun ucapWaktu(detik: Int): List<String> = buildList {
+    if (detik >= 60) add("${detik / 60} menit")
+    if (detik < 60 || detik % 60 > 0) add("${detik % 60} detik")
 }
+
+/** Jumlah satu langkah dalam potongan yang ada rekamannya (lihat tools/suara/naskah.py). */
+private fun ucapJumlah(l: Langkah): List<String> {
+    val jumlah = when {
+        l.g.detik -> ucapWaktu(l.n)
+        l.n <= 50 || l.n % 10 == 0 -> listOf("${l.n} kali")
+        else -> listOf("${l.n / 10 * 10}", "${l.n % 10} kali")
+    }
+    if (!l.g.sisi) return jumlah
+    val rapat = jumlah.size == 1 && l.n in (if (l.g.detik) 10..45 else 3..20)
+    return if (rapat) listOf("${jumlah[0]} tiap sisi") else jumlah + "tiap sisi"
+}
+
+private fun List<String>.akhiri(tanda: String): Array<String> = (dropLast(1) + (last() + tanda)).toTypedArray()
 
 private fun lamaKerja(l: Langkah): Int = if (l.g.detik) l.n * (if (l.g.sisi) 2 else 1) else 0
 
@@ -152,40 +168,54 @@ fun PlayerScreen(r: Rencana, onTutup: () -> Unit) {
         val l = r.langkah[idx]
         when (fase) {
             Fase.BERSIAP -> {
-                delay(800) // tunggu mesin suara siap
-                pemandu.bicara("Bersiap. ${l.g.nama}, ${ucapJumlah(l)}")
+                delay(400) // biarkan layarnya tampil dulu
+                pemandu.bicara("Bersiap.", "${l.g.nama},", *ucapJumlah(l).toTypedArray())
             }
             Fase.KERJA -> {
-                pemandu.bip(panjang = true)
+                pemandu.bip()
                 pemandu.bicara(if (l.g.sisi && l.g.detik) "Mulai, sisi kanan" else "Mulai")
             }
-            Fase.ISTIRAHAT -> pemandu.bicara(
-                "Istirahat ${totalFase.roundToInt()} detik. Selanjutnya, ${l.g.nama}, ${ucapJumlah(l)}"
-            )
+            Fase.ISTIRAHAT -> {
+                val lama = totalFase.roundToInt()
+                // istirahat yang sangat pendek (peregangan) langsung ke gerakan berikutnya
+                val rehat = if (lama < 8) emptyArray<String>() else arrayOf("Istirahat", *ucapWaktu(lama).akhiri("."))
+                pemandu.bicara(*rehat, "Selanjutnya,", "${l.g.nama},", *ucapJumlah(l).akhiri("."))
+                // yang di balon ikut diucapkan, asal tidak menabrak hitungan mundur
+                if (Store.semangat && lama >= 15) pemandu.bicara(Ucapan.istirahat(idx + 1), antre = true)
+            }
             Fase.SELESAI -> {
-                pemandu.bip(panjang = true)
-                pemandu.bicara("Latihan selesai. " + if (Store.semangat) pujian else "Kerja bagus!")
+                pemandu.bip()
+                when {
+                    !Store.semangat -> pemandu.bicara("Latihan selesai.", "Kerja bagus!")
+                    pujian.startsWith("Selesai") -> pemandu.bicara(pujian)
+                    else -> pemandu.bicara("Latihan selesai.", pujian)
+                }
             }
         }
     }
 
     // Kata penyemangat di tengah gerakan: pertama setelah beberapa detik, lalu berselang
     var ucapan by remember { mutableStateOf<String?>(null) }
-    var ucapanKe by remember { mutableIntStateOf(r.langkah.size) }
+    var ucapanKe by remember { mutableIntStateOf(Random.nextInt(1000)) }
     LaunchedEffect(fase, idx, jeda) {
         ucapan = null
         if (!Store.semangat || fase != Fase.KERJA || jeda) return@LaunchedEffect
         val g = r.langkah[idx].g
-        val regang = g.kat == "regang"
-        delay(7000)
+        delay(if (g.detik && totalFase < 30f) 4500 else 7000)
         while (true) {
-            // jangan menabrak aba-aba ganti sisi dan sepuluh detik terakhir
+            val kata = Ucapan.latihan(g, ucapanKe)
+            // harus selesai diucapkan sebelum aba-aba berikutnya: ganti sisi, sepuluh detik lagi, atau hitungan mundur
             val tengah = totalFase / 2f
-            val sela = !g.detik || (sisa > 13f && !(g.sisi && sisa - tengah in -2f..5f))
-            if (sela) {
-                ucapan = Ucapan.latihan(regang, ucapanKe++)
-                pemandu.bicara(ucapan ?: "", antre = true)
-                delay(3600)
+            val batas = when {
+                g.sisi && sisa > tengah -> tengah
+                totalFase >= 30f && sisa > 10f -> 10f
+                else -> 3.2f
+            }
+            if (!g.detik || sisa - maxOf(2.5f, pemandu.lama(kata) / 1000f) - 0.4f > batas) {
+                ucapanKe++
+                ucapan = kata
+                pemandu.bicara(kata, antre = true)
+                delay(maxOf(3600L, pemandu.lama(kata) + 500L))
                 ucapan = null
                 delay(10500)
             } else {
@@ -214,11 +244,11 @@ fun PlayerScreen(r: Rencana, onTutup: () -> Unit) {
             sisa -= dt
             val detikSebelum = ceil(sebelum).toInt()
             val detikSesudah = ceil(sisa).toInt()
-            if (detikSesudah < detikSebelum && detikSesudah in 1..3) pemandu.bip()
+            if (detikSesudah < detikSebelum && detikSesudah in 1..3) pemandu.hitung(detikSesudah)
             if (fase == Fase.KERJA && l.g.sisi) {
                 val tengah = totalFase / 2f
                 if (sebelum > tengah && sisa <= tengah) {
-                    pemandu.bip(panjang = true)
+                    pemandu.bip()
                     pemandu.bicara("Ganti sisi")
                 }
             }
@@ -361,7 +391,10 @@ fun PlayerScreen(r: Rencana, onTutup: () -> Unit) {
                         TombolBesar(
                             if (jeda) "Lanjut" else "Jeda",
                             ikon = if (jeda) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                            onClick = { jeda = !jeda; if (jeda) pemandu.diam() },
+                            onClick = {
+                                jeda = !jeda
+                                if (jeda) pemandu.diam() else if (Store.semangat) pemandu.bicara("Lanjut, yuk!")
+                            },
                             gradasi = if (jeda) GradasiApi else GradasiToska,
                         )
                     }

@@ -30,7 +30,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
@@ -62,11 +64,15 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.bugarku.app.data.Isi
 import com.bugarku.app.data.NAMA_LEVEL
 import com.bugarku.app.data.Store
+import com.bugarku.app.latihan.PILIHAN_SUARA
+import com.bugarku.app.latihan.PilihanSuara
+import com.bugarku.app.latihan.SUARA_HP
+import com.bugarku.app.latihan.rememberPemandu
 import com.bugarku.app.notif.Pengingat
 
 private val NAMA_HARI = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
 
-const val VERSI = "2.1"
+const val VERSI = "2.2"
 
 fun teksJam(menit: Int): String = "%02d.%02d".format(menit / 60, menit % 60)
 
@@ -78,6 +84,7 @@ fun SettingsScreen(aksi: Aksi) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { segarkan++ }
     val izinNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { segarkan++ }
     var pilihJam by remember { mutableStateOf<String?>(null) }
+    val pemandu = rememberPemandu()
 
     val notifBoleh = remember(segarkan) { Pengingat.bolehNotif(context) }
     val tepatWaktu = remember(segarkan) { Pengingat.bolehTepatWaktu(context) }
@@ -216,11 +223,31 @@ fun SettingsScreen(aksi: Aksi) {
             // ── Latihan ──
             JudulBagian("Saat latihan")
             Kartu {
-                BarisSaklar("Suara pemandu", "Aba-aba suara bahasa Indonesia", Store.suara) { Store.aturSuara(it) }
+                BarisSaklar("Suara pemandu", "Aba-aba dan penyemangat yang diucapkan", Store.suara) {
+                    Store.aturSuara(it)
+                    if (!it) pemandu().diam()
+                }
+                if (Store.suara) {
+                    PILIHAN_SUARA.forEach { p ->
+                        BarisSuara(p, Store.jenisSuara == p.id) {
+                            Store.aturJenisSuara(p.id)
+                            if (p.id == SUARA_HP) pemandu().bicara("Ayo, kita mulai!") else pemandu().bicara(Ucapan.KENALAN)
+                        }
+                    }
+                    Text(
+                        if (Store.jenisSuara == SUARA_HP) {
+                            "Kalau tidak terdengar, pasang suara Bahasa Indonesia di Pengaturan HP → Text-to-speech."
+                        } else {
+                            "Ketuk untuk memilih sekaligus mendengar contohnya. Suara Naya dibuat dengan AI dan tetap jalan tanpa internet; " +
+                                "musik dari aplikasi lain mengecil sebentar saat Naya bicara."
+                        },
+                        style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
+                    )
+                }
                 HorizontalDivider(color = cs.outlineVariant)
                 BarisSaklar("Kata penyemangat", "Peraga menyemangati di tengah gerakan", Store.semangat) { Store.aturSemangat(it) }
                 HorizontalDivider(color = cs.outlineVariant)
-                BarisSaklar("Bunyi bip", "Hitung mundur 3-2-1", Store.bip) { Store.aturBip(it) }
+                BarisSaklar("Hitung mundur dan bip", "3-2-1 disebutkan Naya; suara HP memakai bunyi bip", Store.bip) { Store.aturBip(it) }
                 HorizontalDivider(color = cs.outlineVariant)
                 BarisSaklar("Getar", "Getar kecil saat hitung mundur", Store.getar) { Store.aturGetar(it) }
                 Spacer(Modifier.height(8.dp))
@@ -229,10 +256,6 @@ fun SettingsScreen(aksi: Aksi) {
                 Spacer(Modifier.height(6.dp))
                 Text("Waktu bersiap", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant)
                 PilihAngka(listOf(5, 10, 15), Store.bersiap, "dtk") { Store.aturBersiap(it) }
-                Text(
-                    "Suara memakai mesin Text-to-Speech HP. Kalau tidak terdengar, pasang suara Bahasa Indonesia di Pengaturan HP → Text-to-speech.",
-                    style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp),
-                )
             }
 
             // ── Tampilan ──
@@ -326,6 +349,35 @@ private fun BarisSaklar(judul: String, ket: String, nilai: Boolean, onUbah: (Boo
             Text(ket, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = nilai, onCheckedChange = onUbah)
+    }
+}
+
+/** Satu pilihan suara; mengetuknya langsung memutar contoh. */
+@Composable
+private fun BarisSuara(p: PilihanSuara, dipilih: Boolean, onPilih: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp))
+            .background(if (dipilih) cs.primaryContainer else cs.surfaceContainerHigh)
+            .clickable(onClickLabel = "Pilih dan dengarkan", onClick = onPilih)
+            .padding(start = 14.dp, end = 10.dp, top = 9.dp, bottom = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                p.nama, style = MaterialTheme.typography.titleMedium,
+                color = if (dipilih) cs.onPrimaryContainer else cs.onSurface,
+            )
+            Text(
+                p.ket, style = MaterialTheme.typography.bodySmall,
+                color = if (dipilih) cs.onPrimaryContainer else cs.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Icon(
+            if (dipilih) Icons.Rounded.CheckCircle else Icons.Rounded.PlayCircle, if (dipilih) "Dipilih" else "Dengarkan",
+            tint = if (dipilih) cs.primary else cs.onSurfaceVariant, modifier = Modifier.size(28.dp),
+        )
     }
 }
 
@@ -424,7 +476,7 @@ fun TentangScreen(aksi: Aksi) {
                 Text("Versi $VERSI · by Pahlevi Lubis", style = MaterialTheme.typography.titleMedium, color = cs.primary)
                 Text(
                     "Latihan di rumah tanpa alat untuk badan atas, lengan, perut, kaki, kardio, dan peregangan — " +
-                        "lengkap dengan peraga 3D yang bisa diputar, peta otot, suara pemandu, program 28 hari, pengingat, dan panduan mengecilkan perut buncit.",
+                        "lengkap dengan peraga 3D yang bisa diputar, peta otot, suara Naya yang menyemangati, program 28 hari, pengingat, dan panduan mengecilkan perut buncit.",
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Kartu(warna = cs.surfaceContainerHigh) {
@@ -448,6 +500,14 @@ fun TentangScreen(aksi: Aksi) {
                     Text(
                         "• WHO Guidelines on Physical Activity and Sedentary Behaviour (2020)\n" +
                             "• Kementerian Kesehatan RI: Isi Piringku, batas konsumsi gula-garam-lemak, klasifikasi IMT dan obesitas sentral",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                Kartu(warna = cs.surfaceContainerHigh) {
+                    Text("Suara Naya", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Suara Naya bukan suara orang sungguhan. Semuanya dibuat dengan AI, yaitu Supertonic 3 (© 2026 Supertone Inc., " +
+                            "lisensi OpenRAIL-M), lalu diolah khusus untuk BugarKu.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

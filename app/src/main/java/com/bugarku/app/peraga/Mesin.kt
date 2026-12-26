@@ -294,6 +294,7 @@ object Mesin {
         a.geserX = v.geserX
         a.geserY = v.geserY
         Ekspresi.hitung(v.suasana, v.waktuMuka, a.ekspresi)
+        Ekspresi.bicara(Mulut.bicara(), Mulut.buka(), v.waktuMuka, a.ekspresi)
         p.gambar(a, uk[0], uk[1])
         if (!EGL14.eglSwapBuffers(layar, s)) periksaKonteks()
     }

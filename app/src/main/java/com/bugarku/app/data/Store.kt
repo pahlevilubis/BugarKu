@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.bugarku.app.latihan.PILIHAN_SUARA
 import com.bugarku.app.notif.Pengingat
 import org.json.JSONArray
 import org.json.JSONObject
@@ -53,6 +54,9 @@ object Store {
 
     // ── Latihan ──
     var suara by mutableStateOf(true)
+        private set
+    /** Suara siapa: salah satu id di PILIHAN_SUARA (rekaman Naya) atau "hp" (mesin suara HP). */
+    var jenisSuara by mutableStateOf("lembut")
         private set
     var bip by mutableStateOf(true)
         private set
@@ -134,6 +138,7 @@ object Store {
         berat = sp.getFloat("berat", 70f)
         level = sp.getInt("level", 1)
         suara = sp.getBoolean("suara", true)
+        jenisSuara = sp.getString("jenisSuara", null)?.takeIf { id -> PILIHAN_SUARA.any { it.id == id } } ?: "lembut"
         bip = sp.getBoolean("bip", true)
         getar = sp.getBoolean("getar", true)
         semangat = sp.getBoolean("semangat", true)
@@ -170,6 +175,7 @@ object Store {
     fun aturBerat(v: Float) { berat = v; sp.edit().putFloat("berat", v).apply() }
     fun aturLevel(v: Int) { level = v.coerceIn(1, 3); sp.edit().putInt("level", level).apply() }
     fun aturSuara(v: Boolean) { suara = v; sp.edit().putBoolean("suara", v).apply() }
+    fun aturJenisSuara(v: String) { jenisSuara = v; sp.edit().putString("jenisSuara", v).apply() }
     fun aturBip(v: Boolean) { bip = v; sp.edit().putBoolean("bip", v).apply() }
     fun aturGetar(v: Boolean) { getar = v; sp.edit().putBoolean("getar", v).apply() }
     fun aturSemangat(v: Boolean) { semangat = v; sp.edit().putBoolean("semangat", v).apply() }

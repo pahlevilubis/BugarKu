@@ -73,5 +73,24 @@ for a in d["artikel"]:
     for b in a["isi"]:
         assert b["t"] in ("h", "p", "d", "c"), a["id"]
 
+# ── suara Naya: semua kalimat sudah direkam di setiap karakter, dan berkasnya utuh ──
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "suara"))
+import naskah  # noqa: E402
+
+SUARA = ("lembut", "serak", "bisik", "ceria", "pelatih")
+perlu = {k for k, _, _ in naskah.semua()}
+kotlin = open(os.path.join(naskah.AKAR, "app/src/main/java/com/bugarku/app/latihan/Rekaman.kt"), encoding="utf-8").read()
+for v in SUARA:
+    assert f'PilihanSuara("{v}"' in kotlin, f"suara {v} tidak ada di PILIHAN_SUARA"
+    isi = json.load(open(os.path.join(os.path.dirname(aset), "suara", f"{v}.json")))
+    b = open(os.path.join(os.path.dirname(aset), "suara", f"{v}.ogg"), "rb").read()
+    assert not perlu - set(isi), f"suara {v} belum merekam: {sorted(perlu - set(isi))}"
+    o = 0
+    for k, (awal, panjang, ms, mulut) in isi.items():
+        assert awal == o and b[awal:awal + 4] == b"OggS" and 200 < ms < 8000 and abs(len(mulut) * 40 - ms) <= 40, f"{v}: {k}"
+        o += panjang
+    assert o == len(b), f"suara {v}: ukuran tidak pas"
+
+print(f"OK: {len(SUARA)} suara, masing-masing {len(perlu)} rekaman")
 print(f"OK: {len(gid)} gerakan (animasi 3D lengkap, 3 peraga), {len(sid)} sesi, {len(d['program'])} program, "
       f"{len(d['artikel'])} artikel, {len(d['tips'])} tips")

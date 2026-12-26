@@ -77,6 +77,24 @@ def geser(x1, y1, x2, y2, ms=400): sh(f'input swipe {x1} {y1} {x2} {y2} {ms}'); 
 def kembali(): sh('input keyevent BACK'); time.sleep(0.9)
 
 
+def rekaman():
+    """catatan pemutar suara Naya: [(detik, karakter, kunci, lama sebenarnya, lama di daftar)]"""
+    r = []
+    for m in re.finditer(r'(\d+):(\d+):([\d.]+) .*?SuaraNaya: (\w+): (.+?) \((-?\d+)/(\d+) ms\)', sh('logcat -d -s SuaraNaya')):
+        r.append((int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]), m[4], m[5], int(m[6]), int(m[7])))
+    return r
+
+
+def cek_rekaman(apa, harap, r):
+    """semua kunci di [harap] terdengar berurutan"""
+    k = [x[2] for x in r]; i = 0
+    for h in harap:
+        while i < len(k) and not re.fullmatch(h, k[i]): i += 1
+        if i == len(k): cek(apa + ': ' + h, False, k); return
+        i += 1
+    cek(apa, True)
+
+
 def warna(png):
     """banyak warna berbeda di bagian tengah-atas layar (peraga tampil atau kosong)"""
     from PIL import Image
@@ -124,8 +142,12 @@ cek('beranda terbuka', cari('Ayo bergerak hari ini', 60) is not None, teks())
 if cari('Ayo bergerak hari ini', 5) is None: foto('00-gagal'); print('GAGAL'); sys.exit(1)
 foto('01-beranda', 4)
 cek('kartu sapa', cari('^Hari ini: ') is not None, teks())
-sh('input tap 560 560'); foto('01b-disemangati', 1.2)
-sh('screencap -p /data/local/tmp/a.png'); time.sleep(3)
+sh('input tap 560 560')
+sh('for i in 1 2 3 4 5 6; do screencap -p /data/local/tmp/b$i.png; done')
+for i in range(1, 7): open(f'{OUT}/01b-bicara-{i}.png', 'wb').write(adb('exec-out', 'cat', f'/data/local/tmp/b{i}.png', raw=True))
+time.sleep(2); r = rekaman(); print('  suara:', r)
+cek('Naya bicara saat diketuk', [x[1:3] for x in r] == [('lembut', 'hai aku naya keringatan bareng yuk')], r)
+print('  fokus suara:', re.findall(r'pack: (\S+).*?gain: (\S+)', sh('dumpsys audio'))[:4])
 geser(360, 1200, 360, 500); foto('02-beranda-bawah')
 
 # ── daftar latihan ──
@@ -170,10 +192,15 @@ ketuk('Gerakan berikutnya'); foto('21-berikutnya', 3)
 kembali()
 
 # ── latihan ──
+n0 = len(rekaman())
 ketuk('^Mulai$'); foto('22-bersiap', 3)
-sh('input tap 630 1510'); foto('23-kerja', 3)       # lewati persiapan
-foto('24-kerja-2', 1)
-sh('input tap 630 1510'); foto('25-istirahat', 3)
+foto('23-kerja', 9)       # persiapan 10 detik berjalan sampai habis
+foto('24-kerja-2', 9)
+sh('input tap 630 1510'); foto('25-istirahat', 3); foto('25b-istirahat-2', 5)
+time.sleep(14); r = rekaman()[n0:]
+print('  suara latihan:', [(round(b[0] - a[0], 2), *a[2:]) for a, b in zip(r, r[1:])])
+cek_rekaman('suara persiapan, mulai, dan penyemangat', ['bersiap', '.*', r'\d+ (kali|detik)( tiap sisi)?', 'tiga', 'dua', 'satu', 'mulai.*', '.{12,}'], r)
+cek_rekaman('suara istirahat', ['istirahat', '20 detik', 'selanjutnya', '.*', r'\d+ (kali|detik)( tiap sisi)?', '.{12,}', 'tiga', 'dua', 'satu', 'mulai.*'], r)
 kembali(); ketuk('^Keluar$'); kembali()
 
 # ── latihan sendiri ──
@@ -183,7 +210,19 @@ ketuk('Selesai · 2'); foto('28-latihanku-isi')
 kembali()
 
 # ── pengaturan ──
-ketuk('^Atur$'); geser(360, 1200, 360, 700); foto('29-atur')
+# lima karakter suara Naya + suara HP: mengetuknya langsung memutar contoh
+ketuk('^Atur$')
+for _ in range(12):
+    if cari('^Suara HP$', 1): break
+    geser(360, 1200, 360, 700)
+foto('28b-atur-suara'); n0 = len(rekaman())
+for nama in ('Serak basah', 'Bisikan', 'Ceria', 'Pelatih', 'Lembut'): ketuk('^Naya · ' + nama + '$'); time.sleep(3.2)
+r = rekaman()[n0:]; print('  suara contoh:', r)
+cek('lima contoh suara diputar', [x[1] for x in r] == ['serak', 'bisik', 'ceria', 'pelatih', 'lembut'], r)
+ketuk('^Suara HP$'); foto('28c-atur-suara-hp', 1); cek('keterangan suara HP', cari('Kalau tidak terdengar') is not None, teks())
+ketuk('^Naya · Serak basah$'); foto('28d-atur-serak', 1)
+for _ in range(12): geser(360, 300, 360, 1300, 150)
+geser(360, 1200, 360, 700); foto('29-atur')
 foto('29b-atur-peraga'); p = cari('^Pria$', ke=1)
 if p: sh('input tap %d %d' % p[1]); time.sleep(1)
 foto('30-atur-pria')
@@ -222,8 +261,14 @@ kembali(); cek('latihan masih berjalan setelah HP diputar', cari('Akhiri latihan
 ketuk('^Peregangan Bahu Silang$'); sh('wm size 1600x720'); foto('44-detail-mendatar', 5); sh('wm size 720x1600'); time.sleep(3)
 cek('halaman detail tetap terbuka setelah HP diputar', cari('Peregangan Bahu Silang') is not None and cari('Ganti gerakan') is not None, teks())
 
+# ── suara: tiap rekaman lamanya sesuai daftar, tidak ada yang gagal dibuka ──
+r = rekaman(); print(f'  {len(r)} rekaman diputar, karakter terakhir {r[-1][1] if r else "-"}')
+cek('lama rekaman sesuai', len(r) > 25 and all(abs(a - b) < 150 for *_, a, b in r), [x for x in r if abs(x[3] - x[4]) >= 150][:10])
+cek('pilihan suara terpakai saat latihan', r[-1][1] == 'serak', r[-3:])
+cek('tidak ada rekaman yang gagal', 'gagal' not in sh('logcat -d -s SuaraNaya:W'), sh('logcat -d -s SuaraNaya:W')[-1500:])
+
 log = sh('logcat -d')
-open(f'{OUT}/logcat.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'Peraga3D|AndroidRuntime|bugarku|OpenGL|EGL|FATAL|ANR', l))[-60000:])
+open(f'{OUT}/logcat.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'Peraga3D|SuaraNaya|AndroidRuntime|bugarku|OpenGL|EGL|FATAL|ANR', l))[-60000:])
 mati = sh('logcat -d -b crash')
 cek('tidak ada crash', PKG not in mati, mati[-3000:])
 cek('mesin 3D tanpa galat', not re.search(r' [EW] Peraga3D', log), [l for l in log.splitlines() if 'Peraga3D' in l][:12])

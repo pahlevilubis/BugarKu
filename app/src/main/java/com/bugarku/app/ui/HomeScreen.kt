@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.bugarku.app.data.Isi
 import com.bugarku.app.data.Store
 import com.bugarku.app.data.buatRencana
+import com.bugarku.app.latihan.rememberPemandu
 import com.bugarku.app.peraga.Suasana
 import java.time.LocalDate
 import java.time.LocalTime
@@ -146,10 +147,13 @@ private fun KartuSapa(aksi: Aksi, modifier: Modifier = Modifier) {
     val sapaan = remember(Store.riwayat.size) { Ucapan.beranda() }
     var ketukan by remember { mutableIntStateOf(0) }
     var menyemangati by remember { mutableStateOf(false) }
+    val pemandu = rememberPemandu()
     LaunchedEffect(ketukan) {
         if (ketukan == 0) return@LaunchedEffect
         menyemangati = true
-        delay(3200)
+        val kata = Ucapan.ketuk(ketukan)
+        if (Store.suara) pemandu().bicara(kata)
+        delay(if (Store.suara) maxOf(3200L, pemandu().lama(kata) + 400L) else 3200L)
         menyemangati = false
     }
     val kategori = Isi.kategori[LocalDate.now().dayOfWeek.value % Isi.kategori.size]
