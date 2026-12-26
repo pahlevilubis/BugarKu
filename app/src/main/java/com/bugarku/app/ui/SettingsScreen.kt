@@ -15,8 +15,10 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -72,7 +74,7 @@ import com.bugarku.app.notif.Pengingat
 
 private val NAMA_HARI = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
 
-const val VERSI = "2.2"
+const val VERSI = "2.3"
 
 fun teksJam(menit: Int): String = "%02d.%02d".format(menit / 60, menit % 60)
 
@@ -228,10 +230,20 @@ fun SettingsScreen(aksi: Aksi) {
                     if (!it) pemandu().diam()
                 }
                 if (Store.suara) {
-                    PILIHAN_SUARA.forEach { p ->
-                        BarisSuara(p, Store.jenisSuara == p.id) {
-                            Store.aturJenisSuara(p.id)
-                            if (p.id == SUARA_HP) pemandu().bicara("Ayo, kita mulai!") else pemandu().bicara(Ucapan.KENALAN)
+                    val pilih = { id: String ->
+                        Store.aturJenisSuara(id)
+                        pemandu().bicara(if (id == SUARA_HP) "Ayo, kita mulai!" else Ucapan.KENALAN)
+                    }
+                    Text(
+                        "Pilih suara Naya", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp, bottom = 3.dp),
+                    )
+                    PILIHAN_SUARA.chunked(2).forEach { baris ->
+                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            baris.forEach { p ->
+                                KotakSuara(p, Store.jenisSuara == p.id, Modifier.weight(1f).fillMaxHeight()) { pilih(p.id) }
+                            }
+                            if (baris.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
                     Text(
@@ -354,29 +366,27 @@ private fun BarisSaklar(judul: String, ket: String, nilai: Boolean, onUbah: (Boo
 
 /** Satu pilihan suara; mengetuknya langsung memutar contoh. */
 @Composable
-private fun BarisSuara(p: PilihanSuara, dipilih: Boolean, onPilih: () -> Unit) {
+private fun KotakSuara(p: PilihanSuara, dipilih: Boolean, modifier: Modifier, onPilih: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp))
+    Column(
+        modifier.padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp))
             .background(if (dipilih) cs.primaryContainer else cs.surfaceContainerHigh)
             .clickable(onClickLabel = "Pilih dan dengarkan", onClick = onPilih)
-            .padding(start = 14.dp, end = 10.dp, top = 9.dp, bottom = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 10.dp),
     ) {
-        Column(Modifier.weight(1f)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                p.nama, style = MaterialTheme.typography.titleMedium,
+                p.nama, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
                 color = if (dipilih) cs.onPrimaryContainer else cs.onSurface,
             )
-            Text(
-                p.ket, style = MaterialTheme.typography.bodySmall,
-                color = if (dipilih) cs.onPrimaryContainer else cs.onSurfaceVariant,
+            Icon(
+                if (dipilih) Icons.Rounded.CheckCircle else Icons.Rounded.PlayCircle, if (dipilih) "Dipilih" else "Dengarkan",
+                tint = if (dipilih) cs.primary else cs.onSurfaceVariant, modifier = Modifier.size(24.dp),
             )
         }
-        Spacer(Modifier.width(8.dp))
-        Icon(
-            if (dipilih) Icons.Rounded.CheckCircle else Icons.Rounded.PlayCircle, if (dipilih) "Dipilih" else "Dengarkan",
-            tint = if (dipilih) cs.primary else cs.onSurfaceVariant, modifier = Modifier.size(28.dp),
+        Text(
+            p.ket, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 4.dp),
+            color = if (dipilih) cs.onPrimaryContainer else cs.onSurfaceVariant,
         )
     }
 }

@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.bugarku.app.latihan.PILIHAN_SUARA
+import com.bugarku.app.latihan.SUARA_AWAL
 import com.bugarku.app.notif.Pengingat
 import org.json.JSONArray
 import org.json.JSONObject
@@ -56,7 +57,7 @@ object Store {
     var suara by mutableStateOf(true)
         private set
     /** Suara siapa: salah satu id di PILIHAN_SUARA (rekaman Naya) atau "hp" (mesin suara HP). */
-    var jenisSuara by mutableStateOf("lembut")
+    var jenisSuara by mutableStateOf(SUARA_AWAL)
         private set
     var bip by mutableStateOf(true)
         private set
@@ -138,7 +139,7 @@ object Store {
         berat = sp.getFloat("berat", 70f)
         level = sp.getInt("level", 1)
         suara = sp.getBoolean("suara", true)
-        jenisSuara = sp.getString("jenisSuara", null)?.takeIf { id -> PILIHAN_SUARA.any { it.id == id } } ?: "lembut"
+        jenisSuara = sp.getString("jenisSuara", null)?.takeIf { id -> PILIHAN_SUARA.any { it.id == id } } ?: SUARA_AWAL
         bip = sp.getBoolean("bip", true)
         getar = sp.getBoolean("getar", true)
         semangat = sp.getBoolean("semangat", true)

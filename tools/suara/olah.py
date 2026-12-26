@@ -14,14 +14,14 @@ N = 2048          # panjang jendela spektrum
 LANGKAH = 0.005   # detik antar bingkai
 
 
-def nada(x, sr, semi=0.0, forman=1.0):
-    """Geser tinggi nada (semitone) dan forman."""
+def nada(x, sr, semi=0.0, forman=1.0, rentang=1.0):
+    """Geser tinggi nada (semitone) dan forman; rentang > 1 = naik-turun nadanya dilebarkan supaya penekanannya terasa."""
     s = parselmouth.Sound(x.astype(np.float64), sr)
     f = s.to_pitch(0.005, 90, 420).selected_array["frequency"]
     f = f[f > 0]
     if len(f) < 4:
         return x
-    return call(s, "Change gender", 90, 420, forman, float(np.median(f)) * 2 ** (semi / 12), 1.0, 1.0).values[0].astype(np.float32)
+    return call(s, "Change gender", 90, 420, forman, float(np.median(f)) * 2 ** (semi / 12), rentang, 1.0).values[0].astype(np.float32)
 
 
 def urai(x, sr):

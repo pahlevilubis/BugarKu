@@ -1,14 +1,14 @@
-"""Rekam semua kalimat (naskah.py) dalam satu karakter suara (gaya.py).
+"""Rekam semua kalimat (naskah.py) dalam karakter-karakter suara (gaya.py).
 
-    python3 rekam.py MODEL KERJA lembut [serak ...]
+    python3 rekam.py MODEL KERJA lembut serak manis ceria pelatih
 
-MODEL = map berisi sherpa-onnx-supertonic-3-tts-int8-2026-05-11 dan sherpa-onnx-whisper-small (lihat README.md).
-KERJA = map hasil; rekaman yang sudah ada tidak diulang, jadi aman dihentikan dan dilanjutkan.
-Tiap kalimat didengarkan ulang oleh pengenal suara; yang salah ucap direkam lagi, lalu diambil yang paling jelas."""
+MODEL = map berisi model pembuat suara dan pengenal suara (lihat README.md).
+KERJA = map hasil; yang sudah ada tidak diulang, jadi aman dihentikan dan dilanjutkan.
+Tiap kalimat direkam beberapa kali lalu diambil yang intonasinya paling hidup dan bunyinya paling bersih. Setelah itu semuanya
+didengarkan ulang oleh pengenal suara; yang salah ucap direkam lagi. Karakter yang meminjam rekaman ("dari") ikut dibuat."""
 import json
 import os
 import re
-import struct
 import sys
 import warnings
 
@@ -17,62 +17,28 @@ warnings.filterwarnings("ignore")
 import jiwer
 import librosa
 import numpy as np
+import parselmouth
 import sherpa_onnx
 import soundfile as sf
+from speechmos import dnsmos
 
 import naskah
 from gaya import GAYA
+from mesin import Mesin
 from olah import keras, pangkas
 
 SR = 44100
-CEPAT = {"hitung": 1.18}
-F = dict(F1=0, F2=1, F3=2, F4=3, F5=4)
-
-
-class Studio:
-    def __init__(self, model, kerja, utas=1):
-        d = os.path.join(model, "sherpa-onnx-supertonic-3-tts-int8-2026-05-11", "")
-        b = open(d + "voice.bin", "rb").read()
-        n = np.frombuffer(b[48:], dtype="<f4")
-        T, P = n[:10 * 50 * 256].reshape(10, 50, 256), n[10 * 50 * 256:].reshape(10, 8, 16)
-        self.urut = list(GAYA)
-        t = np.stack([sum(w * T[F[k]] for k, w in GAYA[g]["campur"].items()) for g in self.urut]).astype("<f4")
-        p = np.stack([sum(w * P[F[k]] for k, w in GAYA[g]["campur"].items()) for g in self.urut]).astype("<f4")
-        gaya = os.path.join(kerja, f"gaya-{os.getpid()}.bin")
-        open(gaya, "wb").write(struct.pack("<6q", len(t), 50, 256, len(t), 8, 16) + t.tobytes() + p.tobytes())
-        self.tts = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
-            supertonic=sherpa_onnx.OfflineTtsSupertonicModelConfig(
-                duration_predictor=d + "duration_predictor.int8.onnx", text_encoder=d + "text_encoder.int8.onnx",
-                vector_estimator=d + "vector_estimator.int8.onnx", vocoder=d + "vocoder.int8.onnx",
-                tts_json=d + "tts.json", unicode_indexer=d + "unicode_indexer.bin", voice_style=gaya), num_threads=utas)))
-        os.remove(gaya)
-        w = os.path.join(model, "sherpa-onnx-whisper-small", "small-")
-        self.telinga = sherpa_onnx.OfflineRecognizer.from_whisper(
-            encoder=w + "encoder.int8.onnx", decoder=w + "decoder.int8.onnx", tokens=w + "tokens.txt",
-            language="id", task="transcribe", num_threads=utas)
-
-    def ucap(self, potongan, karakter, laju=1.0):
-        """Bacakan potongan [(bahasa, teks)] dan sambung rapat."""
-        g = GAYA[karakter]
-        hasil = []
-        for i, (bahasa, teks) in enumerate(potongan):
-            c = sherpa_onnx.GenerationConfig()
-            c.sid, c.speed, c.num_steps, c.extra = self.urut.index(karakter), g["laju"] * laju, 14, {"lang": bahasa}
-            a = self.tts.generate(g["ucap"](teks) if bahasa == "id" else teks, c)
-            hasil.append(pangkas(np.array(a.samples, dtype=np.float32), a.sample_rate, .03 if i == 0 else .0, .08 if i == len(potongan) - 1 else .015))
-        return np.concatenate(hasil)
-
-    def dengar(self, x):
-        y = librosa.resample(np.r_[np.zeros(int(.35 * SR), np.float32), x, np.zeros(int(.4 * SR), np.float32)], orig_sr=SR, target_sr=16000)
-        s = self.telinga.create_stream()
-        s.accept_waveform(16000, y / max(1e-6, abs(y).max()) * .7)
-        self.telinga.decode_stream(s)
-        return s.result.text.strip()
-
+CEPAT = {"hitung": 1.15}
+CUKUP = {"ajakan": .16}      # nama gerakan berbahasa Inggris sering salah ditulis pengenal suara, padahal ucapannya benar
+ULANG = {"kalimat": 3, "aba": 3, "hitung": 3, "ajakan": 1, "jumlah": 1}
 
 # ejaan lain yang bunyinya sama menurut pengenal suara
-EJAAN = (("nafas", "napas"), ("setiap", "tiap"), ("relax", "rileks"), ("selamatpagi", "goodmorning"), ("tricep", "trisep"), ("squad", "squat"),
-         ("squatz", "squat"), ("cobra", "kobra"), ("birddock", "birddog"), ("bungkok", "bungkuk"), ("prega", "perega"), ("pereka", "perega"))
+EJAAN = (("nafas", "napas"), ("yeay", "yay"), ("setiap", "tiap"), ("relax", "rileks"), ("selamatpagi", "goodmorning"), ("gudmorning", "goodmorning"),
+         ("tricep", "trisep"), ("squad", "squat"), ("skuat", "squat"), ("squatz", "squat"), ("cobra", "kobra"), ("birddock", "birddog"), ("berddog", "birddog"),
+         ("bungkok", "bungkuk"), ("prega", "perega"), ("pereka", "perega"), ("berpi", "burpee"), ("borpi", "burpee"), ("borpee", "burpee"), ("berpee", "burpee"),
+         ("plenk", "plank"), ("pleng", "plank"), ("kranch", "crunch"), ("baisikel", "bicycle"), ("dedbag", "deadbug"), ("saidlanj", "sidelunge"),
+         ("lanj", "lunge"), ("flaterkik", "flutterkick"), ("dongkikik", "donkeykick"), ("wolsit", "wallsit"), ("stepjek", "stepjack"), ("paik", "pike"),
+         ("kerl", "curl"), ("caildpous", "childspose"), ("tau", "tahu"), ("lho", "lo"), ("loh", "lo"))
 
 
 def samakan(t):
@@ -83,71 +49,109 @@ def samakan(t):
     return re.sub(r"(.)\1+", r"\1", t)
 
 
-def diucapkan(potongan, karakter):
-    """Teks yang seharusnya terdengar."""
-    return " ".join(GAYA[karakter]["ucap"](t) if b == "id" else t for b, t in potongan)
+class Studio:
+    def __init__(self, model, utas=1):
+        self.mesin = Mesin(model, utas)
+        w = os.path.join(model, "sherpa-onnx-whisper-small", "small-")
+        self.telinga = sherpa_onnx.OfflineRecognizer.from_whisper(
+            encoder=w + "encoder.int8.onnx", decoder=w + "decoder.int8.onnx", tokens=w + "tokens.txt",
+            language="id", task="transcribe", num_threads=utas)
+
+    def dengar(self, x):
+        y = librosa.resample(np.r_[np.zeros(int(.35 * SR), np.float32), x, np.zeros(int(.4 * SR), np.float32)], orig_sr=SR, target_sr=16000)
+        s = self.telinga.create_stream()
+        s.accept_waveform(16000, y / max(1e-6, abs(y).max()) * .7)
+        self.telinga.decode_stream(s)
+        return s.result.text.strip()
+
+    def mentah(self, teks, g, jenis, ulang=1):
+        """Beberapa kali rekam, ambil yang bunyinya bersih dan nadanya paling hidup."""
+        a, calon = GAYA[g], []
+        for _ in range(ulang):
+            x = pangkas(self.mesin.ucap(a["ucap"](teks), a["warna"], a["intonasi"], a["batas"], a["laju"] * CEPAT.get(jenis, 1)), SR)
+            calon.append((self.nilai(x) if ulang > 1 else 0, x))
+        return max(calon, key=lambda c: c[0])[1]
+
+    @staticmethod
+    def nilai(x):
+        z = librosa.resample(x, orig_sr=SR, target_sr=16000)
+        z = np.tile(np.r_[z, np.zeros(3200, np.float32)], int(np.ceil(9.2 * 16000 / (len(z) + 3200))))
+        m = dnsmos.run((z / max(1e-6, abs(z).max()) * .9).astype(np.float32), 16000)
+        f = parselmouth.Sound(x.astype(np.float64), SR).to_pitch(.01, 90, 550).selected_array["frequency"]
+        f = f[f > 0]
+        rentang = 12 * np.log2(np.percentile(f, 95) / np.percentile(f, 5)) if len(f) > 8 else 0
+        return m["p808_mos"] + .5 * m["ovrl_mos"] + .06 * min(rentang, 14) - .1 * max(0, rentang - 18)
 
 
 def main():
     model, kerja, daftar = sys.argv[1], sys.argv[2], sys.argv[3:]
-    s = Studio(model, kerja)
-    isi = naskah.semua()
+    s, isi = Studio(model), naskah.semua()
+    jeda = np.zeros(int(.25 * SR), np.float32)
     for g in daftar:
-        out = os.path.join(kerja, g)
-        os.makedirs(out, exist_ok=True)
-        berkas = {k: os.path.join(out, k.replace(" ", "_") + ".wav") for k, _, _ in isi}
-        catatan = os.path.join(out, "lulus.json")
+        keluarga = [g] + [k for k, a in GAYA.items() if a.get("dari") == g]
+        # yang polesannya paling tebal yang didengarkan ulang; kalau itu jelas, yang lain juga jelas
+        uji = keluarga[-1] if g == "lembut" else g
+        map_mentah = os.path.join(kerja, "mentah-" + g)
+        for d in [map_mentah] + [os.path.join(kerja, k) for k in keluarga]:
+            os.makedirs(d, exist_ok=True)
+        berkas = lambda k, d: os.path.join(kerja, d, k.replace(" ", "_") + ".wav")
+        catatan = os.path.join(map_mentah, "lulus.json")
         lulus = json.load(open(catatan)) if os.path.exists(catatan) else {}
+        ucap = GAYA[g]["ucap"]
 
-        def rekam(p, j):
-            x = s.ucap(p, g, CEPAT.get(j, 1))
-            return keras(pangkas(GAYA[g]["olah"](x, SR), SR, .01, .10), SR)
+        def poles(x, k):
+            return keras(pangkas(GAYA[k]["olah"](x, SR), SR, .01, .10), SR)
 
-        for k, p, j in isi:
-            if not os.path.exists(berkas[k]):
-                sf.write(berkas[k], rekam(p, j), SR, subtype="PCM_16")
-                lulus.pop(k, None)
-        baca = lambda k: sf.read(berkas[k], dtype="float32")[0]
-        teks = {k: diucapkan(p, g) for k, p, _ in isi}
-        jeda = np.zeros(int(.25 * SR), np.float32)
+        def simpan(k, x):
+            for d in keluarga:
+                sf.write(berkas(k, d), poles(x, d), SR, subtype="PCM_16")
+            sf.write(berkas(k, "mentah-" + g), x, SR, subtype="PCM_16")
 
-        def nilai(k, j, x):
-            """Seberapa salah ucapannya (0 = tepat). Potongan pendek didengarkan di dalam kalimat, seperti nanti di aplikasi."""
-            depan, belakang = {"nama": (["selanjutnya"], ["12 kali"]), "jumlah": (["selanjutnya", "push up"], []),
-                               "hitung": ([], [])}.get(j, ([], []))
-            suara = np.concatenate([y for a in [*map(baca, depan), x, *map(baca, belakang)] for y in (a, jeda)])
-            harap = samakan(" ".join([teks[a] for a in depan] + [teks[k]] + [teks[a] for a in belakang]))
-            dengar = s.dengar(suara)
-            return jiwer.cer(harap, samakan(dengar) or "-") * len(harap) / len(samakan(teks[k])), dengar
+        baru = [q for q in isi if not os.path.exists(berkas(q[0], "mentah-" + g))]
+        print(f"== {g}: merekam {len(baru)} dari {len(isi)}", flush=True)
+        for k, pilihan, j in baru:
+            lulus.pop(k, None)
+            simpan(k, s.mentah(pilihan[0], g, j, ULANG[j]))
+        baca = lambda k: sf.read(berkas(k, uji), dtype="float32")[0]
+        teks = {k: ucap(p[0]) for k, p, _ in isi}
 
-        # kelompok 24 detik diperiksa sekaligus; hanya kelompok yang tidak tepat yang diperiksa satu per satu
-        sisa = [x for x in isi if x[0] not in lulus]
-        sisa = sisa[::7] + [x for i, x in enumerate(sisa) if i % 7]
+        def salah(k, j, x):
+            """Seberapa salah ucapannya (0 = tepat). Jumlah didengarkan sesudah ajakannya, seperti nanti di aplikasi."""
+            depan = "habis ini push up ya" if j == "jumlah" else None
+            d = s.dengar(np.concatenate([baca(depan), jeda, x]) if depan else x)
+            harap = samakan((teks[depan] if depan else "") + teks[k])
+            return jiwer.cer(harap, samakan(d) or "-") * len(harap) / max(1, len(samakan(teks[k]))), d
+
+        sisa = [q for q in isi if q[0] not in lulus]
+        sisa = sisa[::7] + [q for i, q in enumerate(sisa) if i % 7]      # selang-seling supaya tidak seragam
         kelompok, lama = [[]], 0
-        for x in sisa:
-            d = len(baca(x[0])) / SR + .6
+        for q in sisa:
+            d = len(baca(q[0])) / SR + .6
             if lama + d > 24:
                 kelompok.append([])
                 lama = 0
-            kelompok[-1].append(x)
+            kelompok[-1].append(q)
             lama += d
-        print(f"== {g}: {len(sisa)} rekaman diperiksa", flush=True)
+        print(f"== {g}: {len(sisa)} rekaman didengarkan ulang", flush=True)
         for kel in filter(None, kelompok):
             gab = np.concatenate([y for k, _, _ in kel for y in (baca(k), jeda, jeda)])
-            if samakan(" ".join(teks[k] for k, _, _ in kel)) == samakan(s.dengar(gab)):
+            if samakan("".join(teks[k] for k, _, _ in kel)) == samakan(s.dengar(gab)):
                 lulus.update({k: 0 for k, _, _ in kel})
             else:
-                for k, p, j in kel:
-                    x = baca(k)
-                    terbaik = (*nilai(k, j, x), x)
-                    for _ in range(7):
-                        if terbaik[0] <= .001:
+                for k, pilihan, j in kel:
+                    nilai, dengar = salah(k, j, baca(k))
+                    terbaik = (nilai, dengar, None)
+                    for n in range(6):
+                        if terbaik[0] <= CUKUP.get(j, .04):
                             break
-                        x = rekam(p, j)
-                        terbaik = min(terbaik, (*nilai(k, j, x), x), key=lambda c: c[0])
-                    sf.write(berkas[k], terbaik[2], SR, subtype="PCM_16")
+                        x = s.mentah(pilihan[(n + 1) % len(pilihan)], g, j)
+                        nilai, dengar = salah(k, j, poles(x, uji))
+                        if nilai < terbaik[0]:
+                            terbaik = (nilai, dengar, x)
+                    if terbaik[2] is not None:
+                        simpan(k, terbaik[2])
                     lulus[k] = round(terbaik[0], 2)
-                    if terbaik[0] > .001:
+                    if terbaik[0] > CUKUP.get(j, .04):
                         print(f"   {g} | {k} | {terbaik[0]:.2f} | {terbaik[1]}", flush=True)
             json.dump(lulus, open(catatan, "w"))
         print(f"== {g} selesai", flush=True)

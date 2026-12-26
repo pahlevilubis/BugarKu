@@ -29,28 +29,65 @@ def kunci(t):
     return re.sub(r" +", " ", re.sub(r"[^a-z0-9 ]", "", t.lower())).strip()
 
 
-# Cara menyebut nama gerakan: potongan (bahasa, teks). Kata Inggris dibaca dengan lafal Inggris, sisanya lafal Indonesia.
-def en(t): return [("en", t)]
-def cam(a, b): return [("en", a), ("id", b)]
-
-
+# Cara menyebut nama gerakan di tengah kalimat Indonesia. Yang pertama dicoba lebih dulu; kalau pengenal suara tidak
+# mendengarnya dengan benar, ejaan berikutnya yang dipakai.
 SEBUT = {
-    "push_up": en("Push up."), "push_up_lutut": cam("Push up,", "lutut."), "push_up_dinding": cam("Push up,", "dinding."),
-    "incline_push_up": cam("Push up,", "kursi."), "pike_push_up": en("Pike push up."), "dips_kursi": cam("Dips,", "kursi."),
-    "push_up_diamond": en("Push up diamond."), "plank_naik_turun": cam("Plank,", "naik turun."), "curl_botol": cam("Curl,", "botol air."),
-    "superman": en("Superman."), "bird_dog": en("Bird dog."), "good_morning": en("Good morning."), "crunch": en("Crunch."),
-    "plank": en("Plank."), "mountain_climber": en("Mountain climber."), "leg_raise": [("id", "Angkat kaki.")],
-    "bicycle_crunch": en("Bicycle crunch."), "dead_bug": en("Dead bug."), "plank_samping": cam("Plank,", "samping."),
-    "flutter_kick": en("Flutter kick."), "side_crunch_berdiri": cam("Crunch,", "samping berdiri."), "squat": en("Squat."),
-    "lunge": cam("Lunge,", "di tempat."), "glute_bridge": en("Glute bridge."), "wall_sit": en("Wall sit."),
-    "jinjit": [("id", "Jinjit.")], "side_lunge": en("Side lunge."), "donkey_kick": en("Donkey kick."),
-    "squat_jump": cam("Squat,", "lompat."), "jumping_jack": en("Jumping jack."), "step_jack": en("Step jack."),
-    "burpee": [("id", "Berpi.")], "child_pose": en("Child's pose."),
+    "incline_push_up": ["push up kursi"], "pike_push_up": ["pike push up", "paik push up"], "push_up_diamond": ["push up diamond"],
+    "plank_naik_turun": ["plank naik turun", "plenk naik turun", "pleng naik turun"], "curl_botol": ["curl botol air", "kerl botol air"],
+    "bird_dog": ["bird dog", "berd dog"], "good_morning": ["good morning", "gud morning"], "crunch": ["crunch", "kranch"],
+    "plank": ["plank", "plenk", "pleng"], "leg_raise": ["angkat kaki"], "bicycle_crunch": ["bicycle crunch", "baisikel kranch"],
+    "dead_bug": ["dead bug", "ded bag"], "plank_samping": ["plank samping", "plenk samping", "pleng samping"],
+    "flutter_kick": ["flutter kick", "flater kik"], "side_crunch_berdiri": ["crunch samping berdiri", "kranch samping berdiri"],
+    "squat": ["squat", "skuat"], "lunge": ["lunge di tempat", "lanj di tempat"], "wall_sit": ["wall sit", "wol sit"], "jinjit": ["jinjit"],
+    "side_lunge": ["side lunge", "said lanj"], "donkey_kick": ["donkey kick", "dongki kik"], "squat_jump": ["squat lompat", "skuat lompat"],
+    "step_jack": ["step jack", "step jek"], "burpee": ["berpi", "burpee"], "child_pose": ["child's pose", "caild pous"],
+    "cobra": ["peregangan kobra"],
 }
 
-ABA = ["Bersiap.", "Mulai.", "Mulai, sisi kanan.", "Ganti sisi.", "Sepuluh detik lagi.", "Istirahat", "Selanjutnya,", "tiap sisi",
-       "Latihan selesai.", "Kerja bagus!", "Lanjut, yuk!"]
+ABA = ["Latihan selesai.", "Kerja bagus!", "Lanjut, yuk!", "Istirahat dulu.", "tiap sisi"]
 HITUNG = ["Tiga", "Dua", "Satu"]      # tepat tiap detik, jadi harus lebih pendek dari satu detik
+REHAT = [10, 15, 20, 30, 40, 45, 60]
+
+# Arah untuk "pengisi suara": huruf besar = kata yang ditekan. Isinya sama dengan yang tampil di balon, hanya cara ucapnya.
+ARAH = {
+    "Bagus, pertahankan!": "BAGUS! Pertahankan!",
+    "Ayo, kamu bisa!": "Ayo, kamu BISA!",
+    "Keren! Napasnya dijaga, ya.": "KEREN! Napasnya dijaga, ya.",
+    "Nah, gitu dong. Kuat banget kamu!": "Nah, GITU dong! Kuat BANGET kamu!",
+    "Sedikit lagi, jangan berhenti!": "Sedikit LAGI! Jangan berhenti!",
+    "Pelan tapi benar, itu yang penting.": "Pelan, tapi BENAR. Itu yang penting.",
+    "Aku suka semangatmu hari ini!": "Aku SUKA semangatmu hari ini!",
+    "Kuat! Lanjut terus!": "KUAT! Lanjut terus!",
+    "Keringatan begini, kamu malah makin ganteng.": "Keringatan begini... kamu malah makin GANTENG!",
+    "Ayo dong, semangat!": "Ayo dong, SEMANGAT!",
+    "Makin berkeringat, kamu makin keren.": "Makin berkeringat, kamu makin KEREN!",
+    "Semangat! Keringat hari ini, sehat besok.": "SEMANGAT! Keringat hari ini, SEHAT besok.",
+    "Aku temani sampai selesai, ya.": "Aku temani sampai SELESAI, ya.",
+    "Bahunya rileks, napas tetap jalan.": "Bahunya RILEKS, napas tetap jalan.",
+    "Rasakan ototnya bekerja. Enak, kan?": "Rasakan ototnya bekerja. ENAK, kan?",
+    "Mantap! Kamu lebih kuat dari kemarin.": "MANTAP! Kamu lebih KUAT dari kemarin!",
+    "Nah, begitu. Kamu makin kuat, ya.": "NAH, begitu! Kamu makin KUAT, ya.",
+    "Jangan menyerah dulu, aku masih di sini.": "JANGAN menyerah dulu! Aku masih di sini.",
+    "Tahan di situ, ya. Bagus sekali.": "TAHAN di situ, ya. Bagus SEKALI.",
+    "Jangan turun dulu. Kamu kuat, kok.": "JANGAN turun dulu! Kamu kuat, kok.",
+    "Santai saja, napasnya jangan ditahan.": "SANTAI saja. Napasnya jangan ditahan.",
+    "Enak, kan? Tahan sebentar lagi.": "ENAK, kan? Tahan sebentar lagi.",
+    "Minum dulu, ya. Kamu hebat!": "Minum dulu, ya. Kamu HEBAT!",
+    "Capek itu tandanya badanmu bekerja.": "Capek itu tandanya, badanmu BEKERJA!",
+    "Istirahat dulu. Keringatmu keren, lho.": "Istirahat dulu. Keringatmu KEREN, lho!",
+    "Selesai! Kamu keren banget!": "SELESAI! Kamu KEREN banget!",
+    "Hebat! Besok kita latihan lagi, ya.": "HEBAT! Besok kita latihan lagi, ya!",
+    "Hebat banget kamu hari ini. Aku kagum!": "HEBAT banget kamu hari ini! Aku KAGUM!",
+    "Mantap! Jangan lupa minum yang cukup.": "MANTAP! Jangan lupa minum yang cukup.",
+    "Yeay, beres! Aku bangga sama kamu.": "YEAY, beres! Aku BANGGA sama kamu!",
+    "Besok temani aku lagi, ya? Janji, lho!": "Besok temani aku LAGI, ya? Janji, lho!",
+    "Semangat! Aku temani, ya.": "SEMANGAT! Aku temani, ya.",
+    "Akhirnya kamu datang juga!": "AKHIRNYA, kamu datang juga!",
+    "Hai! Kangen olahraga, ya?": "HAI! Kangen olahraga, ya?",
+    "Aku tungguin dari tadi, lho.": "Aku TUNGGUIN dari tadi, lho!",
+    "Lima menit saja sudah berarti.": "Lima menit saja... sudah BERARTI, kok.",
+    "Aku sudah siap. Kamu?": "Aku sudah SIAP! Kamu?",
+}
 
 
 def ucapan_app():
@@ -61,40 +98,45 @@ def ucapan_app():
 
 
 def semua():
-    """[(kunci, potongan [(bahasa, teks)], jenis)] tanpa kembar, urutannya tetap."""
+    """[(kunci, [pilihan teks untuk dibaca], jenis)] tanpa kembar, urutannya tetap."""
     hasil = {}
 
     def tambah(teks, baca=None, jenis="kalimat"):
-        hasil.setdefault(kunci(teks), (baca if isinstance(baca, list) else [("id", baca or teks)], jenis))
+        hasil.setdefault(kunci(teks), (baca or [teks], jenis))
 
     for t in ABA:
-        tambah(t, t if t[-1] in ".,!?" else t + ".", jenis="aba")
+        tambah(t, [t if t[-1] in ".,!?" else t + "."], "aba")
     for t in HITUNG:
-        tambah(t, t + ".", jenis="hitung")
+        tambah(t, [t + "!"], "hitung")
+    for n in REHAT:
+        w = f"{terbilang(n)} detik" if n < 60 else f"{terbilang(n // 60)} menit"
+        tambah(f"Istirahat dulu, {f'{n} detik' if n < 60 else f'{n // 60} menit'}.", [f"Istirahat dulu, {w}."], "aba")
     for g in json.load(open(DATA, encoding="utf-8"))["gerakan"]:
-        tambah(g["nama"], SEBUT.get(g["id"], g["nama"].capitalize() + "."), "nama")
+        sebut = SEBUT.get(g["id"], [g["nama"].lower()])
+        tambah(f"Siap-siap, ya. Kita mulai dengan {g['nama']}.", [f"Siap-siap, ya! Kita mulai dengan {x}." for x in sebut], "ajakan")
+        tambah(f"Habis ini, {g['nama']}, ya.", [f"Habis ini, {x}, ya." for x in sebut], "ajakan")
     for n in range(1, 51):
-        tambah(f"{n} kali", terbilang(n).capitalize() + " kali.", jenis="jumlah")
+        tambah(f"{n} kali", [terbilang(n).capitalize() + " kali."], "jumlah")
     for n in range(60, 101, 10):
-        tambah(f"{n} kali", terbilang(n).capitalize() + " kali.", jenis="jumlah")
+        tambah(f"{n} kali", [terbilang(n).capitalize() + " kali."], "jumlah")
     for n in range(50, 100, 10):
-        tambah(f"{n}", terbilang(n).capitalize() + ",", jenis="jumlah")
+        tambah(f"{n}", [terbilang(n).capitalize() + ","], "jumlah")
     for n in range(5, 60, 5):
-        tambah(f"{n} detik", terbilang(n).capitalize() + " detik.", jenis="jumlah")
+        tambah(f"{n} detik", [terbilang(n).capitalize() + " detik."], "jumlah")
     for n in range(1, 11):
-        tambah(f"{n} menit", terbilang(n).capitalize() + " menit.", jenis="jumlah")
+        tambah(f"{n} menit", [terbilang(n).capitalize() + " menit."], "jumlah")
     for n in range(3, 21):
-        tambah(f"{n} kali tiap sisi", terbilang(n).capitalize() + " kali tiap sisi.", jenis="jumlah")
+        tambah(f"{n} kali tiap sisi", [terbilang(n).capitalize() + " kali tiap sisi."], "jumlah")
     for n in range(10, 50, 5):
-        tambah(f"{n} detik tiap sisi", terbilang(n).capitalize() + " detik tiap sisi.", jenis="jumlah")
+        tambah(f"{n} detik tiap sisi", [terbilang(n).capitalize() + " detik tiap sisi."], "jumlah")
     for t in ucapan_app():
-        tambah(t)
+        tambah(t, [ARAH.get(t, t)])
     return [(k, *v) for k, v in hasil.items()]
 
 
 if __name__ == "__main__":
     s = semua()
-    for j in ("aba", "hitung", "nama", "jumlah", "kalimat"):
+    for j in ("aba", "hitung", "ajakan", "jumlah", "kalimat"):
         a = [x for x in s if x[2] == j]
         print(j, len(a), a[:3])
     print("semua", len(s))

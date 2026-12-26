@@ -18,13 +18,19 @@ class PilihanSuara(val id: String, val nama: String, val ket: String)
 /** Memakai mesin Text-to-Speech bawaan HP. */
 const val SUARA_HP = "hp"
 
+/** Suara yang dipakai sebelum ada yang dipilih. */
+const val SUARA_AWAL = "manis"
+
+/** Tujuh karakter suara Naya (isinya dibuat oleh tools/suara), ditambah suara bawaan HP. */
 val PILIHAN_SUARA = listOf(
-    PilihanSuara("lembut", "Naya · Lembut", "Rendah dan hangat, bicaranya pelan"),
-    PilihanSuara("serak", "Naya · Serak basah", "Lebih dalam, terdengar napasnya"),
-    PilihanSuara("bisik", "Naya · Bisikan", "Seperti dibisikkan di telinga, enaknya pakai earphone"),
-    PilihanSuara("ceria", "Naya · Ceria", "Riang, ada tawa kecilnya"),
-    PilihanSuara("pelatih", "Naya · Pelatih", "Percaya diri, bicaranya lebih cepat"),
-    PilihanSuara(SUARA_HP, "Suara HP", "Mesin bicara bawaan HP"),
+    PilihanSuara("manis", "Manja lembut", "Manja dan halus, ala anime"),
+    PilihanSuara("dalam", "Serak dalam", "Paling rendah dan tenang"),
+    PilihanSuara("serak", "Serak basah", "Rendah, terdengar napasnya"),
+    PilihanSuara("lembut", "Lembut", "Hangat dan pelan"),
+    PilihanSuara("bisik", "Bisikan", "Dibisikkan di telinga, pakai earphone"),
+    PilihanSuara("ceria", "Ceria", "Riang, ada tawa kecilnya"),
+    PilihanSuara("pelatih", "Pelatih", "Tegas dan percaya diri"),
+    PilihanSuara(SUARA_HP, "Suara HP", "Mesin bicara bawaan HP, bukan Naya"),
 )
 
 /** Satu rekaman di dalam berkas suara; [mulut] = pola gerak bibirnya. */

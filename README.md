@@ -4,7 +4,7 @@ Aplikasi Android latihan di rumah **tanpa alat**, by Pahlevi Lubis.
 
 - **47 gerakan 3D** yang bisa diputar dengan jari, diperbesar, dan diperlambat. Pilih peraganya: **Naya** (gaya anime), Wanita, atau Pria.
 - **Naya** menyapa di Beranda, menyemangati di tengah gerakan, ikut minum saat istirahat, dan bersorak saat latihan selesai.
-- **Suara Naya** dengan lima karakter: Lembut, Serak basah, Bisikan, Ceria, dan Pelatih. Bibirnya ikut bergerak, dan tidak perlu internet.
+- **Suara Naya** dengan tujuh karakter: Manja lembut, Serak dalam, Serak basah, Lembut, Bisikan, Ceria, dan Pelatih. Bibirnya ikut bergerak, dan tidak perlu internet.
 - **Mode otot**: otot utama menyala merah, otot pendukung kuning. Ada juga **peta otot**: pilih otot, muncul gerakan yang melatihnya.
 - **14 sesi latihan siap pakai** dengan level Pemula / Menengah / Lanjut. Jumlah, urutan, dan gerakannya bisa diubah, atau **buat latihan sendiri**.
 - **Program 28 hari**: *Kecilkan Perut Buncit*, *Mulai dari Nol*, *Badan Atas & Lengan*.

@@ -77,7 +77,7 @@ for a in d["artikel"]:
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "suara"))
 import naskah  # noqa: E402
 
-SUARA = ("lembut", "serak", "bisik", "ceria", "pelatih")
+SUARA = ("lembut", "bisik", "serak", "dalam", "manis", "ceria", "pelatih")
 perlu = {k for k, _, _ in naskah.semua()}
 kotlin = open(os.path.join(naskah.AKAR, "app/src/main/java/com/bugarku/app/latihan/Rekaman.kt"), encoding="utf-8").read()
 for v in SUARA:

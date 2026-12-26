@@ -36,6 +36,11 @@ val TANPA_OTOT = FloatArray(16)
  * setelah mengubahnya, rekam ulang dengan tools/suara (cek_data.py akan mengingatkan kalau ada yang belum direkam).
  */
 object Ucapan {
+    // Aba-aba yang sering terdengar punya beberapa versi, supaya tidak seperti rekaman yang diulang
+    private val MULAI = listOf("Oke, mulai!", "Ayo, mulai!", "Yuk, kita mulai!")
+    private val MULAI_SISI = listOf("Mulai dari sisi kanan, ya!", "Sisi kanan dulu, ya!")
+    private val GANTI_SISI = listOf("Ganti sisi, ya!", "Sekarang sisi satunya!")
+    private val SEPULUH = listOf("Sepuluh detik lagi!", "Tinggal sepuluh detik, ayo!")
     private val LATIHAN = listOf(
         "Bagus, pertahankan!",
         "Ayo, kamu bisa!",
@@ -46,12 +51,15 @@ object Ucapan {
         "Aku suka semangatmu hari ini!",
         "Kuat! Lanjut terus!",
         "Perutnya dikencangkan, ya.",
+        "Keringatan begini, kamu malah makin ganteng.",
+        "Ayo dong, semangat!",
         "Makin berkeringat, kamu makin keren.",
         "Semangat! Keringat hari ini, sehat besok.",
         "Aku temani sampai selesai, ya.",
         "Bahunya rileks, napas tetap jalan.",
         "Rasakan ototnya bekerja. Enak, kan?",
         "Mantap! Kamu lebih kuat dari kemarin.",
+        "Nah, begitu. Kamu makin kuat, ya.",
         "Jangan menyerah dulu, aku masih di sini.",
     )
     /** Untuk gerakan yang ditahan diam. */
@@ -86,12 +94,15 @@ object Ucapan {
         "Hebat banget kamu hari ini. Aku kagum!",
         "Mantap! Jangan lupa minum yang cukup.",
         "Yeay, beres! Aku bangga sama kamu.",
+        "Besok temani aku lagi, ya? Janji, lho!",
         "Selesai! Besok ketemu aku lagi, ya?",
     )
     private val KETUK = listOf(
         "Ayo, kita mulai!",
         "Semangat! Aku temani, ya.",
+        "Akhirnya kamu datang juga!",
         "Hai! Kangen olahraga, ya?",
+        "Aku tungguin dari tadi, lho.",
         "Lima menit saja sudah berarti.",
         "Aku sudah siap. Kamu?",
         "Badan sehat, hati senang!",
@@ -101,6 +112,10 @@ object Ucapan {
     const val KENALAN = "Hai, aku Naya. Keringatan bareng, yuk?"
 
     private val DIAM = setOf("plank", "plank_samping", "wall_sit")
+
+    fun mulai(g: Gerakan): String = (if (g.sisi && g.detik) MULAI_SISI else MULAI).random()
+    fun gantiSisi(): String = GANTI_SISI.random()
+    fun sepuluhDetik(): String = SEPULUH.random()
 
     fun latihan(g: Gerakan, ke: Int): String = when {
         g.kat == "regang" -> PEREGANGAN

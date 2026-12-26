@@ -84,6 +84,9 @@ private fun ucapWaktu(detik: Int): List<String> = buildList {
     if (detik < 60 || detik % 60 > 0) add("${detik % 60} detik")
 }
 
+/** Lama istirahat yang direkam sebagai satu kalimat utuh (REHAT di tools/suara/naskah.py). */
+private val LAMA_REHAT = setOf(10, 15, 20, 30, 40, 45, 60)
+
 /** Jumlah satu langkah dalam potongan yang ada rekamannya (lihat tools/suara/naskah.py). */
 private fun ucapJumlah(l: Langkah): List<String> {
     val jumlah = when {
@@ -169,17 +172,23 @@ fun PlayerScreen(r: Rencana, onTutup: () -> Unit) {
         when (fase) {
             Fase.BERSIAP -> {
                 delay(400) // biarkan layarnya tampil dulu
-                pemandu.bicara("Bersiap.", "${l.g.nama},", *ucapJumlah(l).toTypedArray())
+                val ajakan = "Siap-siap, ya. Kita mulai dengan ${l.g.nama}."
+                // waktu bersiap yang pendek hanya cukup untuk menyebut gerakannya
+                if (Store.bersiap >= 8) pemandu.bicara(ajakan, *ucapJumlah(l).akhiri(".")) else pemandu.bicara(ajakan)
             }
             Fase.KERJA -> {
                 pemandu.bip()
-                pemandu.bicara(if (l.g.sisi && l.g.detik) "Mulai, sisi kanan" else "Mulai")
+                pemandu.bicara(Ucapan.mulai(l.g))
             }
             Fase.ISTIRAHAT -> {
                 val lama = totalFase.roundToInt()
                 // istirahat yang sangat pendek (peregangan) langsung ke gerakan berikutnya
-                val rehat = if (lama < 8) emptyArray<String>() else arrayOf("Istirahat", *ucapWaktu(lama).akhiri("."))
-                pemandu.bicara(*rehat, "Selanjutnya,", "${l.g.nama},", *ucapJumlah(l).akhiri("."))
+                val rehat = when (lama) {
+                    in 0..7 -> emptyArray<String>()
+                    in LAMA_REHAT -> arrayOf("Istirahat dulu, ${ucapWaktu(lama).single()}.")
+                    else -> arrayOf("Istirahat dulu.", *ucapWaktu(lama).akhiri("."))
+                }
+                pemandu.bicara(*rehat, "Habis ini, ${l.g.nama}, ya.", *ucapJumlah(l).akhiri("."))
                 // yang di balon ikut diucapkan, asal tidak menabrak hitungan mundur
                 if (Store.semangat && lama >= 15) pemandu.bicara(Ucapan.istirahat(idx + 1), antre = true)
             }
@@ -249,11 +258,11 @@ fun PlayerScreen(r: Rencana, onTutup: () -> Unit) {
                 val tengah = totalFase / 2f
                 if (sebelum > tengah && sisa <= tengah) {
                     pemandu.bip()
-                    pemandu.bicara("Ganti sisi")
+                    pemandu.bicara(Ucapan.gantiSisi())
                 }
             }
             if (fase == Fase.KERJA && totalFase >= 30f && sebelum > 10f && sisa <= 10f) {
-                pemandu.bicara("Sepuluh detik lagi")
+                pemandu.bicara(Ucapan.sepuluhDetik())
             }
             if (sisa <= 0f) {
                 when (fase) {
