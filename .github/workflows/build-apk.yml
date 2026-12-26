@@ -43,7 +43,11 @@ jobs:
         run: |
           chmod +x ./gradlew
           set -o pipefail
-          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+          for i in 1 2 3 4; do
+            ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log && break
+            # server Maven kadang membatasi unduhan: tunggu lalu coba lagi. Kesalahan lain langsung dianggap gagal.
+            if [ $i -lt 4 ] && grep -qE "status code (429|5[0-9][0-9])|timed out|Connection reset" build.log; then sleep $((i * 60)); else exit 1; fi
+          done
           cp app/build/outputs/apk/release/app-release.apk BugarKu.apk
 
       - name: Upload APK
