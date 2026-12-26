@@ -1,0 +1,47 @@
+15 android emulation
+versi lama: Performing Streamed Install
+Success versionName=2.2
+  ok    versi lama terbuka 
+restarting adbd as root
+data lama: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <string name="ukur">[{&quot;t&quot;:&quot;2026-12-26&quot;,&quot;b&quot;:70,&quot;p&quot;:96.5}]</string> <float name="berat" value="70.0" /> <string name="programAktif">perut_28</string> <string name="riwayat">[{&quot;w&quot;:1764979200000,&quot;t&quot;:&quot;2026-12-26&quot;,&quot;j&quot;:&quot;Latihan Versi Lama&quot;,&quot;s&quot;:&quot;regang_pagi&quot;,&quot;d&quot;:420,&quot;k&quot;:35,&quot;g&quot;:6}]</string> </map> 
+  ok    versi lama membaca riwayatnya 
+versi baru: Performing Streamed Install
+Success versionName=2.3
+  ok    terpasang 
+  ok    data lama: program aktif 
+  ok    data lama: lingkar perut 
+  ok    data lama: riwayat latihan 
+  ok    beranda terbuka 
+  ok    kartu sapa 
+  suara: [(45935.683, 'manis', 'hai aku naya keringatan bareng yuk', 2026, 2026)]
+  ok    Naya bicara saat diketuk 
+  fokus suara: []
+  ok    tab latihan 
+  ok    peraga 3D tergambar 
+  ok    peraga bergerak 
+I Peraga3D: Android Emulator OpenGL ES Translator (Google SwiftShader), contoh layar 0, dipakai 4
+  ok    layar selesai 
+  ok    halaman pengganti 
+  ok    tombol mulai 
+  suara latihan: [(4.37, 'siapsiap ya kita mulai dengan tinju di tempat', 3882, 3882), (1.91, '20 detik', 1026, 1026), (1.02, 'tiga', 636, 636), (1.01, 'dua', 630, 630), (1.5, 'satu', 590, 590), (4.43, 'ayo mulai', 872, 872), (12.34, 'aku temani sampai selesai ya', 1960, 1960), (1.12, 'tiga', 636, 636), (0.78, 'dua', 630, 630), (1.2, 'satu', 590, 590), (2.54, 'istirahat dulu 20 detik', 1847, 1847), (2.38, 'habis ini push up dinding ya', 1801, 1801), (1.43, '8 kali', 907, 907), (10.63, 'capek itu tandanya badanmu bekerja', 2478, 2478), (1.04, 'tiga', 636, 636), (1.04, 'dua', 630, 630), (1.54, 'satu', 590, 590)]
+  ok    suara persiapan, mulai, dan penyemangat 
+  ok    suara istirahat 
+  suara contoh: [(46252.777, 'serak', 'hai aku naya keringatan bareng yuk', 2671, 2671), (46258.945, 'lembut', 'hai aku naya keringatan bareng yuk', 2184, 2184), (46265.086, 'bisik', 'hai aku naya keringatan bareng yuk', 2179, 2179), (46271.236, 'ceria', 'hai aku naya keringatan bareng yuk', 2165, 2165), (46277.419, 'pelatih', 'hai aku naya keringatan bareng yuk', 2140, 2140), (46283.505, 'dalam', 'hai aku naya keringatan bareng yuk', 2711, 2711), (46289.663, 'manis', 'hai aku naya keringatan bareng yuk', 2026, 2026)]
+  ok    tujuh contoh suara diputar 
+  ok    keterangan suara HP 
+  ok    latihan masih berjalan setelah HP diputar 
+  ok    halaman detail tetap terbuka setelah HP diputar 
+  46 rekaman diputar, karakter terakhir dalam
+  ok    lama rekaman sesuai 
+  ok    pilihan suara terpakai saat latihan 
+  ok    tidak ada rekaman yang gagal 
+  ok    tidak ada crash 
+  ok    mesin 3D tanpa galat 
+  Native Heap    41913    41808        0        0    45932    57668    49189     4428
+        TOTAL    82983    68272     3540        0   220996    80779    60745    15983
+           Java Heap:    22976                          59476
+         Native Heap:    41808                          45932
+            Graphics:        0                              0
+           TOTAL PSS:    82983            TOTAL RSS:   220996      TOTAL SWAP (KB):        0
+
+SEMUA LULUS

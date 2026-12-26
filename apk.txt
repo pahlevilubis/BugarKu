@@ -1,0 +1,1 @@
+-rw-r--r-- 1 runner runner 19827333 Dec 26 12:41 /tmp/uji.apk

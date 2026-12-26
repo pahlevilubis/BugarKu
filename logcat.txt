@@ -1,0 +1,439 @@
+ount=8
+12-26 12:52:32.363  4747  4776 D EGL_emulation: app_time_stats: avg=154.58ms min=13.87ms max=249.98ms count=7
+12-26 12:52:32.476  4747  4780 D EGL_emulation: app_time_stats: avg=135.24ms min=120.03ms max=157.75ms count=8
+12-26 12:52:33.381  4747  4776 D EGL_emulation: app_time_stats: avg=145.36ms min=136.08ms max=159.24ms count=7
+12-26 12:52:33.504  4747  4780 D EGL_emulation: app_time_stats: avg=143.47ms min=120.59ms max=175.20ms count=7
+12-26 12:52:34.512  4747  4776 D EGL_emulation: app_time_stats: avg=145.51ms min=36.18ms max=247.36ms count=7
+12-26 12:52:34.621  4747  4780 D EGL_emulation: app_time_stats: avg=138.90ms min=119.31ms max=159.96ms count=8
+12-26 12:52:35.529  4747  4776 D EGL_emulation: app_time_stats: avg=169.37ms min=136.40ms max=274.08ms count=6
+12-26 12:52:35.654  4747  4780 D EGL_emulation: app_time_stats: avg=145.79ms min=134.63ms max=178.92ms count=7
+12-26 12:52:36.623  4747  4776 D EGL_emulation: app_time_stats: avg=182.39ms min=135.13ms max=267.87ms count=6
+12-26 12:52:37.497  1372  1372 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.bugarku.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-26 12:52:37.503   555  1724 W PackageConfigPersister: App-specific configuration not found for packageName: com.bugarku.app and userId: 0
+12-26 12:52:37.518   912  1045 D EGL_emulation: app_time_stats: avg=140098.25ms min=81.89ms max=559560.19ms count=4
+12-26 12:52:37.555  7315  7315 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:52:37.559  7315  7315 I AndroidRuntime: Using default boot image
+12-26 12:52:37.559  7315  7315 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:52:37.605  1157  1628 D EGL_emulation: app_time_stats: avg=155556.11ms min=155556.11ms max=155556.11ms count=1
+12-26 12:52:37.641  7315  7315 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:52:37.686  7315  7315 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:52:37.694   912  1045 D EGL_emulation: app_time_stats: avg=140142.86ms min=74.24ms max=559721.19ms count=4
+12-26 12:52:37.765   912  1045 D EGL_emulation: app_time_stats: avg=37730.12ms min=37730.12ms max=37730.12ms count=1
+12-26 12:52:37.826   912  2538 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 12:52:37.981  1157  1167 W s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~0I1ccGBTXNKuimnFE1qAkA==/com.bugarku.app-HokMW7yB60q0pJ-c63aMYw==/base.apk' with 1 weak references
+12-26 12:52:38.049   555   571 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~0I1ccGBTXNKuimnFE1qAkA==/com.bugarku.app-HokMW7yB60q0pJ-c63aMYw==/base.apk' with 1 weak references
+12-26 12:52:38.756  7315  7315 D AndroidRuntime: Shutting down VM
+12-26 12:52:39.653  4747  4776 D EGL_emulation: app_time_stats: avg=1003.48ms min=13.28ms max=2195.14ms count=3
+12-26 12:52:40.681  4747  4776 D EGL_emulation: app_time_stats: avg=111.18ms min=15.72ms max=790.18ms count=9
+12-26 12:52:41.708  4747  4776 D EGL_emulation: app_time_stats: avg=29.28ms min=17.43ms max=51.95ms count=32
+12-26 12:52:42.805  4747  4776 D EGL_emulation: app_time_stats: avg=118.77ms min=21.88ms max=771.51ms count=9
+12-26 12:52:43.875  4747  4776 D EGL_emulation: app_time_stats: avg=94.04ms min=14.85ms max=787.74ms count=11
+12-26 12:52:44.972  4747  4776 D EGL_emulation: app_time_stats: avg=105.65ms min=13.18ms max=830.17ms count=10
+12-26 12:52:46.016   912  1045 D EGL_emulation: app_time_stats: avg=8250.82ms min=8250.82ms max=8250.82ms count=1
+12-26 12:52:46.054  4747  4776 D EGL_emulation: app_time_stats: avg=117.71ms min=15.56ms max=831.38ms count=9
+12-26 12:52:47.122  4747  4776 D EGL_emulation: app_time_stats: avg=115.56ms min=10.43ms max=809.73ms count=9
+12-26 12:52:48.188  4747  4776 D EGL_emulation: app_time_stats: avg=114.72ms min=13.14ms max=809.71ms count=9
+12-26 12:52:50.888  7397  7397 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:52:50.891  7397  7397 I AndroidRuntime: Using default boot image
+12-26 12:52:50.891  7397  7397 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:52:50.954  7397  7397 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:52:50.979  7397  7397 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:52:52.003  7397  7397 D AndroidRuntime: Shutting down VM
+12-26 12:52:52.901  4747  4776 D EGL_emulation: app_time_stats: avg=520.83ms min=13.66ms max=4464.62ms count=9
+12-26 12:52:52.934   912  1045 D EGL_emulation: app_time_stats: avg=6917.79ms min=6917.79ms max=6917.79ms count=1
+12-26 12:52:52.960  1157  1628 D EGL_emulation: app_time_stats: avg=15354.73ms min=15354.73ms max=15354.73ms count=1
+12-26 12:52:53.829  7421  7421 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:52:53.833  7421  7421 I AndroidRuntime: Using default boot image
+12-26 12:52:53.833  7421  7421 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:52:53.894  7421  7421 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:52:53.920  7421  7421 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:52:54.954  7421  7421 D AndroidRuntime: Shutting down VM
+12-26 12:52:55.830  4747  4776 D EGL_emulation: app_time_stats: avg=483.19ms min=17.37ms max=2763.00ms count=6
+12-26 12:52:56.778  7443  7443 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:52:56.781  7443  7443 I AndroidRuntime: Using default boot image
+12-26 12:52:56.781  7443  7443 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:52:56.841  7443  7443 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:52:56.865  7443  7443 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:52:57.887  7443  7443 D AndroidRuntime: Shutting down VM
+12-26 12:52:58.771  4747  4776 D EGL_emulation: app_time_stats: avg=731.57ms min=9.60ms max=2852.93ms count=4
+12-26 12:52:59.801  4747  4776 D EGL_emulation: app_time_stats: avg=92.18ms min=20.75ms max=130.12ms count=9
+12-26 12:53:00.085  4747  4780 D EGL_emulation: app_time_stats: avg=118.26ms min=95.89ms max=148.38ms count=10
+12-26 12:53:00.103   912  1045 D EGL_emulation: app_time_stats: avg=3584.46ms min=24.89ms max=7144.04ms count=2
+12-26 12:53:00.848  4747  4776 D EGL_emulation: app_time_stats: avg=128.69ms min=109.59ms max=201.45ms count=8
+12-26 12:53:01.168  4747  4780 D EGL_emulation: app_time_stats: avg=117.55ms min=93.52ms max=128.63ms count=9
+12-26 12:53:01.849  4747  4776 D EGL_emulation: app_time_stats: avg=118.90ms min=54.63ms max=208.03ms count=8
+12-26 12:53:02.192  4747  4780 D EGL_emulation: app_time_stats: avg=113.36ms min=96.71ms max=128.15ms count=9
+12-26 12:53:02.872  4747  4776 D EGL_emulation: app_time_stats: avg=127.23ms min=105.76ms max=206.41ms count=8
+12-26 12:53:03.284  4747  4780 D EGL_emulation: app_time_stats: avg=108.75ms min=89.76ms max=124.61ms count=10
+12-26 12:53:03.969  4747  4776 D EGL_emulation: app_time_stats: avg=144.38ms min=103.14ms max=211.93ms count=7
+12-26 12:53:04.360  4747  4780 D EGL_emulation: app_time_stats: avg=118.95ms min=93.33ms max=159.59ms count=9
+12-26 12:53:05.082  4747  4776 D EGL_emulation: app_time_stats: avg=112.22ms min=15.46ms max=214.11ms count=9
+12-26 12:53:05.287  7468  7468 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:53:05.292  7468  7468 I AndroidRuntime: Using default boot image
+12-26 12:53:05.292  7468  7468 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:53:05.391  7468  7468 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:53:05.459  4747  4780 D EGL_emulation: app_time_stats: avg=120.92ms min=106.59ms max=134.86ms count=9
+12-26 12:53:05.479  7468  7468 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:53:06.104  4747  4776 D EGL_emulation: app_time_stats: avg=122.63ms min=86.13ms max=134.42ms count=8
+12-26 12:53:06.508  4747  4780 D EGL_emulation: app_time_stats: avg=115.04ms min=98.17ms max=132.19ms count=9
+12-26 12:53:07.121  4747  4776 D EGL_emulation: app_time_stats: avg=145.31ms min=115.75ms max=208.12ms count=7
+12-26 12:53:07.590  4747  4780 D EGL_emulation: app_time_stats: avg=119.05ms min=104.73ms max=136.26ms count=9
+12-26 12:53:07.597  7468  7468 D AndroidRuntime: Shutting down VM
+12-26 12:53:08.213  4747  4776 D EGL_emulation: app_time_stats: avg=136.24ms min=59.60ms max=307.85ms count=8
+12-26 12:53:08.652  4747  4780 D EGL_emulation: app_time_stats: avg=117.63ms min=95.31ms max=154.19ms count=9
+12-26 12:53:11.860  7496  7496 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:53:11.864  7496  7496 I AndroidRuntime: Using default boot image
+12-26 12:53:11.864  7496  7496 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:53:11.925  7496  7496 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:53:11.951  7496  7496 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:53:12.980  7496  7496 D AndroidRuntime: Shutting down VM
+12-26 12:53:13.871  4747  4776 D EGL_emulation: app_time_stats: avg=616.68ms min=15.56ms max=4984.88ms count=9
+12-26 12:53:14.080  4747  4759 I com.bugarku.app: Background concurrent mark compact GC freed 8864KB AllocSpace bytes, 7(3620KB) LOS objects, 49% free, 11MB/23MB, paused 115us,85.516ms total 138.039ms
+12-26 12:53:14.943  4747  4776 D EGL_emulation: app_time_stats: avg=73.09ms min=22.08ms max=139.74ms count=13
+12-26 12:53:15.184  4747  4780 D EGL_emulation: app_time_stats: avg=82.34ms min=64.57ms max=105.69ms count=14
+12-26 12:53:15.954  4747  4776 D EGL_emulation: app_time_stats: avg=77.61ms min=12.46ms max=130.15ms count=12
+12-26 12:53:16.271  4747  4780 D EGL_emulation: app_time_stats: avg=75.98ms min=55.40ms max=91.29ms count=14
+12-26 12:53:16.342   912  1045 D EGL_emulation: app_time_stats: avg=16239.01ms min=16239.01ms max=16239.01ms count=1
+12-26 12:53:17.032  4747  4776 D EGL_emulation: app_time_stats: avg=89.82ms min=76.98ms max=150.49ms count=12
+12-26 12:53:17.309  4747  4780 D EGL_emulation: app_time_stats: avg=79.55ms min=64.07ms max=95.17ms count=13
+12-26 12:53:18.057  4747  4776 D EGL_emulation: app_time_stats: avg=81.12ms min=19.23ms max=126.81ms count=11
+12-26 12:53:18.324  4747  4780 D EGL_emulation: app_time_stats: avg=77.38ms min=61.69ms max=87.94ms count=13
+12-26 12:53:19.150  4747  4776 D EGL_emulation: app_time_stats: avg=93.43ms min=17.42ms max=142.92ms count=11
+12-26 12:53:19.373  4747  4780 D EGL_emulation: app_time_stats: avg=80.48ms min=61.03ms max=123.88ms count=13
+12-26 12:53:19.811  7521  7521 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:53:19.822  7521  7521 I AndroidRuntime: Using default boot image
+12-26 12:53:19.822  7521  7521 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:53:19.990  7521  7521 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:53:20.057  7521  7521 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:53:20.222  4747  4776 D EGL_emulation: app_time_stats: avg=99.63ms min=15.26ms max=169.87ms count=10
+12-26 12:53:20.436  4747  4780 D EGL_emulation: app_time_stats: avg=81.36ms min=56.26ms max=104.36ms count=13
+12-26 12:53:21.228  4747  4776 D EGL_emulation: app_time_stats: avg=84.76ms min=50.19ms max=136.92ms count=11
+12-26 12:53:21.470  4747  4780 D EGL_emulation: app_time_stats: avg=78.37ms min=47.38ms max=101.03ms count=13
+12-26 12:53:21.862  7521  7521 D AndroidRuntime: Shutting down VM
+12-26 12:53:22.253  4747  4776 D EGL_emulation: app_time_stats: avg=97.51ms min=37.25ms max=147.83ms count=10
+12-26 12:53:22.551  4747  4780 D EGL_emulation: app_time_stats: avg=75.99ms min=62.21ms max=102.87ms count=14
+12-26 12:53:23.838  4747  4776 D EGL_emulation: app_time_stats: avg=120.49ms min=14.18ms max=754.38ms count=13
+12-26 12:53:24.859  4747  4776 D EGL_emulation: app_time_stats: avg=27.33ms min=13.64ms max=43.71ms count=32
+12-26 12:53:26.088  4747  4776 D EGL_emulation: app_time_stats: avg=79.21ms min=15.31ms max=805.74ms count=15
+12-26 12:53:27.121  4747  4776 D EGL_emulation: app_time_stats: avg=112.44ms min=20.07ms max=796.54ms count=9
+12-26 12:53:28.221  4747  4776 D EGL_emulation: app_time_stats: avg=108.09ms min=18.15ms max=836.03ms count=10
+12-26 12:53:29.321  4747  4776 D EGL_emulation: app_time_stats: avg=104.48ms min=13.00ms max=815.32ms count=10
+12-26 12:53:30.371  4747  4776 D EGL_emulation: app_time_stats: avg=114.33ms min=13.75ms max=805.58ms count=9
+12-26 12:53:31.454  4747  4776 D EGL_emulation: app_time_stats: avg=105.20ms min=16.49ms max=824.26ms count=10
+12-26 12:53:32.517  7584  7584 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:53:32.522  7584  7584 I AndroidRuntime: Using default boot image
+12-26 12:53:32.522  7584  7584 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:53:32.582  7584  7584 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:53:32.607  7584  7584 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:53:33.634  7584  7584 D AndroidRuntime: Shutting down VM
+12-26 12:53:34.505  4747  4776 D EGL_emulation: app_time_stats: avg=337.68ms min=12.71ms max=2804.98ms count=9
+12-26 12:53:35.857  7607  7607 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:53:35.860  7607  7607 I AndroidRuntime: Using default boot image
+12-26 12:53:35.860  7607  7607 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:53:35.919  7607  7607 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:53:35.943  7607  7607 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:53:36.966  7607  7607 D AndroidRuntime: Shutting down VM
+12-26 12:53:37.841  4747  4776 D EGL_emulation: app_time_stats: avg=205.56ms min=14.57ms max=2852.06ms count=16
+12-26 12:53:39.967  7634  7634 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:53:39.970  7634  7634 I AndroidRuntime: Using default boot image
+12-26 12:53:39.970  7634  7634 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:53:40.031  7634  7634 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:53:40.056  7634  7634 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:53:41.079  7634  7634 D AndroidRuntime: Shutting down VM
+12-26 12:53:41.956  4747  4776 D EGL_emulation: app_time_stats: avg=1025.49ms min=12.58ms max=4014.86ms count=4
+12-26 12:53:42.959  4747  4776 D EGL_emulation: app_time_stats: avg=165.61ms min=15.94ms max=842.78ms count=6
+12-26 12:53:43.970  4747  4776 D EGL_emulation: app_time_stats: avg=27.48ms min=10.81ms max=43.94ms count=33
+12-26 12:53:45.037  4747  4776 D EGL_emulation: app_time_stats: avg=103.35ms min=21.14ms max=768.89ms count=10
+12-26 12:53:46.122  4747  4776 D EGL_emulation: app_time_stats: avg=104.65ms min=14.69ms max=788.51ms count=10
+12-26 12:53:47.173  4747  4776 D EGL_emulation: app_time_stats: avg=112.61ms min=17.18ms max=800.01ms count=9
+12-26 12:53:48.255  4747  4776 D EGL_emulation: app_time_stats: avg=105.93ms min=21.12ms max=820.06ms count=10
+12-26 12:53:49.287  4747  4776 D EGL_emulation: app_time_stats: avg=111.51ms min=16.22ms max=784.40ms count=9
+12-26 12:53:50.406  4747  4776 D EGL_emulation: app_time_stats: avg=107.97ms min=18.16ms max=843.29ms count=10
+12-26 12:53:51.480  7697  7697 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:53:51.483  7697  7697 I AndroidRuntime: Using default boot image
+12-26 12:53:51.483  7697  7697 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:53:51.544  7697  7697 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:53:51.569  7697  7697 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:53:52.598  7697  7697 D AndroidRuntime: Shutting down VM
+12-26 12:53:53.481  4747  4776 D EGL_emulation: app_time_stats: avg=336.40ms min=13.93ms max=2823.28ms count=9
+12-26 12:53:56.080  4747  4776 D EGL_emulation: app_time_stats: avg=2598.26ms min=2598.26ms max=2598.26ms count=1
+12-26 12:53:57.002  7729  7729 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:53:57.005  7729  7729 I AndroidRuntime: Using default boot image
+12-26 12:53:57.005  7729  7729 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:53:57.064  7729  7729 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:53:57.089  7729  7729 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:53:58.117  7729  7729 D AndroidRuntime: Shutting down VM
+12-26 12:53:58.996  4747  4776 D EGL_emulation: app_time_stats: avg=1451.90ms min=13.35ms max=2890.45ms count=2
+12-26 12:53:59.938  7751  7751 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:53:59.942  7751  7751 I AndroidRuntime: Using default boot image
+12-26 12:53:59.942  7751  7751 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:54:00.006  7751  7751 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:54:00.018   912  1045 D EGL_emulation: app_time_stats: avg=43676.40ms min=43676.40ms max=43676.40ms count=1
+12-26 12:54:00.034  7751  7751 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:54:01.074  7751  7751 D AndroidRuntime: Shutting down VM
+12-26 12:54:01.936  4747  4776 D EGL_emulation: app_time_stats: avg=726.34ms min=8.69ms max=2847.37ms count=4
+12-26 12:54:02.896  7773  7773 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:54:02.899  7773  7773 I AndroidRuntime: Using default boot image
+12-26 12:54:02.899  7773  7773 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:54:02.960  7773  7773 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:54:02.984  7773  7773 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:54:04.006  7773  7773 D AndroidRuntime: Shutting down VM
+12-26 12:54:04.891  4747  4776 D EGL_emulation: app_time_stats: avg=738.60ms min=29.83ms max=2857.93ms count=4
+12-26 12:54:05.928  4747  4776 D EGL_emulation: app_time_stats: avg=181.63ms min=151.00ms max=294.32ms count=5
+12-26 12:54:06.174  4747  4780 D EGL_emulation: app_time_stats: avg=142.07ms min=123.02ms max=152.85ms count=8
+12-26 12:54:07.081  4747  4776 D EGL_emulation: app_time_stats: avg=164.57ms min=142.78ms max=256.85ms count=7
+12-26 12:54:07.187  4747  4780 D EGL_emulation: app_time_stats: avg=144.05ms min=129.06ms max=161.35ms count=7
+12-26 12:54:08.242  4747  4780 D EGL_emulation: app_time_stats: avg=148.76ms min=131.80ms max=171.84ms count=7
+12-26 12:54:08.259  4747  4776 D EGL_emulation: app_time_stats: avg=133.94ms min=40.64ms max=160.41ms count=7
+12-26 12:54:09.313  4747  4780 D EGL_emulation: app_time_stats: avg=151.86ms min=133.40ms max=199.19ms count=7
+12-26 12:54:09.324  4747  4776 D EGL_emulation: app_time_stats: avg=155.02ms min=15.48ms max=314.65ms count=6
+12-26 12:54:10.439  4747  4780 D EGL_emulation: app_time_stats: avg=160.67ms min=137.78ms max=179.48ms count=7
+12-26 12:54:10.439  4747  4776 D EGL_emulation: app_time_stats: avg=158.51ms min=141.38ms max=178.77ms count=7
+12-26 12:54:11.515  4747  4780 D EGL_emulation: app_time_stats: avg=152.65ms min=142.47ms max=163.86ms count=7
+12-26 12:54:11.524  4747  4776 D EGL_emulation: app_time_stats: avg=180.77ms min=42.38ms max=289.79ms count=6
+12-26 12:54:13.068   555  1591 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.bugarku.app/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-26 12:54:13.071   912   943 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.bugarku.app/com.bugarku.app.MainActivity}
+12-26 12:54:13.111  4747  4776 D EGL_emulation: app_time_stats: avg=208.82ms min=5.88ms max=792.82ms count=7
+12-26 12:54:16.803  7815  7815 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:54:16.806  7815  7815 I AndroidRuntime: Using default boot image
+12-26 12:54:16.806  7815  7815 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:54:16.872  7815  7815 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:54:16.896  7815  7815 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:54:17.912  7815  7815 D AndroidRuntime: Shutting down VM
+12-26 12:54:18.809  4747  4776 D EGL_emulation: app_time_stats: avg=1899.33ms min=23.79ms max=5647.37ms count=3
+12-26 12:54:19.409   555   648 I MediaFocusControl: requestAudioFocus() from uid/pid 10209/4747 AA=USAGE_MEDIA/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f9db336 callingPack=com.bugarku.app req=3 flags=0x0 sdk=35
+12-26 12:54:19.431  4747  7837 I SuaraNaya: dalam: siapsiap ya kita mulai dengan peregangan leher (3345/3345 ms)
+12-26 12:54:19.826  4747  4776 D EGL_emulation: app_time_stats: avg=143.96ms min=17.49ms max=177.69ms count=7
+12-26 12:54:20.169  4747  4780 D EGL_emulation: app_time_stats: avg=169.10ms min=143.09ms max=192.20ms count=7
+12-26 12:54:21.119  4747  4776 D EGL_emulation: app_time_stats: avg=163.55ms min=16.77ms max=310.86ms count=7
+12-26 12:54:21.291  4747  4780 D EGL_emulation: app_time_stats: avg=160.08ms min=148.16ms max=179.62ms count=7
+12-26 12:54:22.171  4747  4776 D EGL_emulation: app_time_stats: avg=76.27ms min=20.31ms max=169.62ms count=8
+12-26 12:54:22.355  4747  4780 D EGL_emulation: app_time_stats: avg=174.26ms min=155.35ms max=205.15ms count=6
+12-26 12:54:22.485  4747  7837 I SuaraNaya: dalam: yuk kita mulai (1154/1154 ms)
+12-26 12:54:23.274  4747  4776 D EGL_emulation: app_time_stats: avg=95.72ms min=12.87ms max=161.37ms count=8
+12-26 12:54:23.464  4747  7837 I SuaraNaya: dalam: habis ini peregangan bahu silang ya (2127/2127 ms)
+12-26 12:54:23.719  4747  4759 I com.bugarku.app: Background concurrent mark compact GC freed 6356KB AllocSpace bytes, 17(11MB) LOS objects, 49% free, 13MB/26MB, paused 149us,9.602ms total 408.103ms
+12-26 12:54:24.344  4747  4776 D EGL_emulation: app_time_stats: avg=71.61ms min=22.88ms max=152.32ms count=14
+12-26 12:54:24.352  4747  4759 I com.bugarku.app: Background concurrent mark compact GC freed 532KB AllocSpace bytes, 14(15MB) LOS objects, 49% free, 10MB/21MB, paused 132us,2.557ms total 125.991ms
+12-26 12:54:24.643  4747  4780 D EGL_emulation: app_time_stats: avg=213.05ms min=203.29ms max=230.49ms count=6
+12-26 12:54:24.765  4747  4780 D EGL_emulation: app_time_stats: avg=210.70ms min=194.35ms max=232.21ms count=6
+12-26 12:54:25.002  4747  4759 I com.bugarku.app: Background concurrent mark compact GC freed 384KB AllocSpace bytes, 9(10MB) LOS objects, 49% free, 11MB/23MB, paused 104us,25.372ms total 216.992ms
+12-26 12:54:25.429  4747  4776 D EGL_emulation: app_time_stats: avg=83.78ms min=17.93ms max=155.45ms count=11
+12-26 12:54:25.439  4747  7837 I SuaraNaya: dalam: mulai dari sisi kanan ya (1738/1738 ms)
+12-26 12:54:26.232  4747  4780 D EGL_emulation: app_time_stats: avg=136.95ms min=126.25ms max=151.08ms count=9
+12-26 12:54:26.509  4747  4776 D EGL_emulation: app_time_stats: avg=121.58ms min=23.28ms max=149.25ms count=8
+12-26 12:54:27.293  4747  4780 D EGL_emulation: app_time_stats: avg=132.39ms min=117.66ms max=158.05ms count=8
+12-26 12:54:27.566  4747  4776 D EGL_emulation: app_time_stats: avg=128.94ms min=25.87ms max=231.15ms count=8
+12-26 12:54:28.404  4747  4780 D EGL_emulation: app_time_stats: avg=123.30ms min=106.51ms max=141.20ms count=9
+12-26 12:54:28.643  4747  4776 D EGL_emulation: app_time_stats: avg=179.20ms min=115.94ms max=237.45ms count=6
+12-26 12:54:29.419  4747  4780 D EGL_emulation: app_time_stats: avg=126.40ms min=108.39ms max=145.82ms count=8
+12-26 12:54:29.795  4747  4776 D EGL_emulation: app_time_stats: avg=132.70ms min=17.85ms max=248.06ms count=7
+12-26 12:54:30.520  4747  4780 D EGL_emulation: app_time_stats: avg=122.06ms min=101.20ms max=141.14ms count=9
+12-26 12:54:30.920  4747  4776 D EGL_emulation: app_time_stats: avg=125.40ms min=12.80ms max=231.70ms count=8
+12-26 12:54:31.614  4747  4780 D EGL_emulation: app_time_stats: avg=118.93ms min=91.33ms max=149.59ms count=9
+12-26 12:54:32.039  4747  4776 D EGL_emulation: app_time_stats: avg=144.56ms min=22.37ms max=249.26ms count=7
+12-26 12:54:32.368   555  1698 I MediaFocusControl: requestAudioFocus() from uid/pid 10209/4747 AA=USAGE_MEDIA/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f9db336 callingPack=com.bugarku.app req=3 flags=0x0 sdk=35
+12-26 12:54:32.457  4747  7837 I SuaraNaya: dalam: santai saja napasnya jangan ditahan (3181/3181 ms)
+12-26 12:54:32.690  4747  4780 D EGL_emulation: app_time_stats: avg=133.74ms min=113.80ms max=160.21ms count=8
+12-26 12:54:33.106  4747  4776 D EGL_emulation: app_time_stats: avg=122.64ms min=24.21ms max=241.05ms count=8
+12-26 12:54:33.803  4747  4780 D EGL_emulation: app_time_stats: avg=136.85ms min=109.93ms max=173.99ms count=8
+12-26 12:54:34.191  4747  4776 D EGL_emulation: app_time_stats: avg=121.45ms min=20.21ms max=223.39ms count=7
+12-26 12:54:34.847  4747  4780 D EGL_emulation: app_time_stats: avg=128.76ms min=116.32ms max=147.34ms count=8
+12-26 12:54:35.270  4747  4776 D EGL_emulation: app_time_stats: avg=134.85ms min=44.90ms max=226.81ms count=8
+12-26 12:54:35.910  4747  4780 D EGL_emulation: app_time_stats: avg=132.47ms min=118.26ms max=150.98ms count=8
+12-26 12:54:36.322  4747  4776 D EGL_emulation: app_time_stats: avg=136.94ms min=22.74ms max=248.94ms count=7
+12-26 12:54:36.934  4747  4780 D EGL_emulation: app_time_stats: avg=127.98ms min=116.78ms max=154.88ms count=8
+12-26 12:54:37.372  4747  4776 D EGL_emulation: app_time_stats: avg=116.95ms min=31.89ms max=146.59ms count=8
+12-26 12:54:37.942  4747  4780 D EGL_emulation: app_time_stats: avg=125.15ms min=108.62ms max=142.26ms count=8
+12-26 12:54:38.471  4747  4776 D EGL_emulation: app_time_stats: avg=156.89ms min=105.52ms max=228.11ms count=7
+12-26 12:54:38.970  4747  4780 D EGL_emulation: app_time_stats: avg=128.04ms min=107.43ms max=160.25ms count=8
+12-26 12:54:39.531  4747  4776 D EGL_emulation: app_time_stats: avg=105.38ms min=13.26ms max=135.08ms count=9
+12-26 12:54:40.011  4747  4780 D EGL_emulation: app_time_stats: avg=129.98ms min=118.79ms max=143.81ms count=8
+12-26 12:54:40.408   555  1698 I MediaFocusControl: requestAudioFocus() from uid/pid 10209/4747 AA=USAGE_MEDIA/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f9db336 callingPack=com.bugarku.app req=3 flags=0x0 sdk=35
+12-26 12:54:40.426  4747  7837 I SuaraNaya: dalam: sekarang sisi satunya (1797/1797 ms)
+12-26 12:54:40.554  4747  4776 D EGL_emulation: app_time_stats: avg=110.48ms min=25.14ms max=256.09ms count=7
+12-26 12:54:41.054  4747  4780 D EGL_emulation: app_time_stats: avg=129.64ms min=112.18ms max=144.23ms count=8
+12-26 12:54:41.566  4747  4776 D EGL_emulation: app_time_stats: avg=71.84ms min=13.84ms max=229.93ms count=8
+12-26 12:54:42.099  4747  4780 D EGL_emulation: app_time_stats: avg=146.31ms min=125.06ms max=160.65ms count=7
+12-26 12:54:42.601  4747  4776 D EGL_emulation: app_time_stats: avg=103.11ms min=22.82ms max=176.08ms count=8
+12-26 12:54:43.100  4747  4780 D EGL_emulation: app_time_stats: avg=125.13ms min=108.01ms max=158.24ms count=8
+12-26 12:54:43.603  4747  4776 D EGL_emulation: app_time_stats: avg=112.41ms min=18.37ms max=207.44ms count=7
+12-26 12:54:44.118  4747  4780 D EGL_emulation: app_time_stats: avg=127.13ms min=102.20ms max=151.11ms count=8
+12-26 12:54:44.654  4747  4776 D EGL_emulation: app_time_stats: avg=103.77ms min=13.14ms max=144.11ms count=8
+12-26 12:54:45.005   555  1722 I MediaFocusControl: requestAudioFocus() from uid/pid 10209/4747 AA=USAGE_MEDIA/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f9db336 callingPack=com.bugarku.app req=3 flags=0x0 sdk=35
+12-26 12:54:45.021  4747  7837 I SuaraNaya: dalam: sepuluh detik lagi (1464/1464 ms)
+12-26 12:54:45.136  4747  4780 D EGL_emulation: app_time_stats: avg=124.28ms min=107.65ms max=138.00ms count=8
+12-26 12:54:45.723  4747  4776 D EGL_emulation: app_time_stats: avg=106.77ms min=23.05ms max=228.70ms count=9
+12-26 12:54:46.162  4747  4780 D EGL_emulation: app_time_stats: avg=143.72ms min=131.32ms max=167.62ms count=7
+12-26 12:54:46.835  4747  4776 D EGL_emulation: app_time_stats: avg=125.21ms min=34.73ms max=155.34ms count=8
+12-26 12:54:47.263  4747  4780 D EGL_emulation: app_time_stats: avg=135.59ms min=114.11ms max=174.62ms count=8
+12-26 12:54:47.309  4747  7837 I SuaraNaya: dalam: enak kan tahan sebentar lagi (2445/2445 ms)
+12-26 12:54:47.860  4747  4776 D EGL_emulation: app_time_stats: avg=82.31ms min=14.36ms max=146.59ms count=9
+12-26 12:54:48.324  1372  1372 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.bugarku.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-26 12:54:48.331   555  1698 W PackageConfigPersister: App-specific configuration not found for packageName: com.bugarku.app and userId: 0
+12-26 12:54:48.604   555   579 V WindowManager:         {WCT{RemoteToken{4af8a57 Task{37f0d05 #10 type=standard A=10209:com.bugarku.app}}} m=CHANGE f=NONE p=WCT{RemoteToken{653dc50 DefaultTaskDisplayArea@82890051}} leash=Surface(name=Task=10)/@0xa89b50a sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 1600, 720) d=0 taskParent=-1},
+12-26 12:54:49.230  4747  4776 D EGL_emulation: app_time_stats: avg=78.18ms min=13.02ms max=164.73ms count=13
+12-26 12:54:49.375  4747  4780 D EGL_emulation: app_time_stats: avg=99.23ms min=75.17ms max=151.76ms count=11
+12-26 12:54:50.268  4747  4776 D EGL_emulation: app_time_stats: avg=75.87ms min=27.79ms max=140.63ms count=13
+12-26 12:54:50.428  4747  4780 D EGL_emulation: app_time_stats: avg=80.85ms min=62.01ms max=98.08ms count=13
+12-26 12:54:51.290  4747  4776 D EGL_emulation: app_time_stats: avg=73.68ms min=14.84ms max=146.89ms count=13
+12-26 12:54:51.439  4747  4780 D EGL_emulation: app_time_stats: avg=77.53ms min=63.09ms max=93.20ms count=13
+12-26 12:54:51.958   555   968 I MediaFocusControl: requestAudioFocus() from uid/pid 10209/4747 AA=USAGE_MEDIA/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f9db336 callingPack=com.bugarku.app req=3 flags=0x0 sdk=35
+12-26 12:54:51.978  4747  7837 I SuaraNaya: dalam: tiga (562/562 ms)
+12-26 12:54:52.339  4747  4776 D EGL_emulation: app_time_stats: avg=80.33ms min=18.36ms max=149.69ms count=12
+12-26 12:54:52.480  4747  4780 D EGL_emulation: app_time_stats: avg=79.42ms min=65.42ms max=98.10ms count=13
+12-26 12:54:52.787  4747  7837 I SuaraNaya: dalam: habis ini peregangan samping ya (1963/1963 ms)
+12-26 12:54:53.124  4747  4759 I com.bugarku.app: Background concurrent mark compact GC freed 3105KB AllocSpace bytes, 7(8092KB) LOS objects, 50% free, 17MB/35MB, paused 135us,1.786ms total 172.662ms
+12-26 12:54:53.382  4747  4776 D EGL_emulation: app_time_stats: avg=53.66ms min=10.98ms max=121.62ms count=17
+12-26 12:54:53.770  4747  4759 I com.bugarku.app: Background concurrent mark compact GC freed 280KB AllocSpace bytes, 22(24MB) LOS objects, 49% free, 13MB/26MB, paused 3.066ms,1.421ms total 126.324ms
+12-26 12:54:53.997  4747  4780 D EGL_emulation: app_time_stats: avg=134.48ms min=110.37ms max=160.36ms count=9
+12-26 12:54:54.031  4747  4780 D EGL_emulation: app_time_stats: avg=130.99ms min=108.20ms max=148.83ms count=9
+12-26 12:54:54.432  4747  4776 D EGL_emulation: app_time_stats: avg=51.97ms min=10.70ms max=107.07ms count=18
+12-26 12:54:54.608  4747  4759 I com.bugarku.app: Background concurrent mark compact GC freed 192KB AllocSpace bytes, 10(11MB) LOS objects, 50% free, 17MB/35MB, paused 111us,6.859ms total 226.191ms
+12-26 12:54:55.017  4747  4780 D EGL_emulation: app_time_stats: avg=127.54ms min=101.88ms max=147.26ms count=8
+12-26 12:54:55.062  4747  4780 D EGL_emulation: app_time_stats: avg=128.86ms min=107.14ms max=154.29ms count=8
+12-26 12:54:55.293  4747  7837 I SuaraNaya: dalam: 15 detik tiap sisi (1949/1949 ms)
+12-26 12:54:55.305  4747  4759 I com.bugarku.app: Background concurrent mark compact GC freed 256KB AllocSpace bytes, 22(24MB) LOS objects, 49% free, 17MB/35MB, paused 75us,1.932ms total 203.882ms
+12-26 12:54:55.478  4747  4776 D EGL_emulation: app_time_stats: avg=59.94ms min=9.46ms max=119.82ms count=16
+12-26 12:54:55.623  1372  1372 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.bugarku.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-26 12:54:55.624   555  1591 W PackageConfigPersister: App-specific configuration not found for packageName: com.bugarku.app and userId: 0
+12-26 12:54:55.855   555   579 V WindowManager:         {WCT{RemoteToken{4af8a57 Task{37f0d05 #10 type=standard A=10209:com.bugarku.app}}} m=CHANGE f=NONE p=WCT{RemoteToken{653dc50 DefaultTaskDisplayArea@82890051}} leash=Surface(name=Task=10)/@0xa89b50a sb=Rect(0, 0 - 1600, 720) eb=Rect(0, 0 - 720, 1600) d=0 taskParent=-1},
+12-26 12:54:56.255  4747  4759 I com.bugarku.app: Background concurrent mark compact GC freed 680KB AllocSpace bytes, 20(22MB) LOS objects, 49% free, 12MB/25MB, paused 290us,1.850ms total 131.546ms
+12-26 12:54:56.842  4747  4776 D EGL_emulation: app_time_stats: avg=94.21ms min=32.73ms max=174.47ms count=12
+12-26 12:54:57.024  4747  4759 I com.bugarku.app: Background concurrent mark compact GC freed 204KB AllocSpace bytes, 15(16MB) LOS objects, 49% free, 14MB/28MB, paused 369us,47.518ms total 256.517ms
+12-26 12:54:57.134  4747  4780 D EGL_emulation: app_time_stats: avg=226.57ms min=171.08ms max=302.92ms count=6
+12-26 12:54:57.214  4747  4780 D EGL_emulation: app_time_stats: avg=228.03ms min=192.50ms max=358.71ms count=6
+12-26 12:54:57.640  4747  4759 I com.bugarku.app: Background concurrent mark compact GC freed 216KB AllocSpace bytes, 15(16MB) LOS objects, 49% free, 13MB/26MB, paused 168us,21.684ms total 146.905ms
+12-26 12:54:57.852  4747  4776 D EGL_emulation: app_time_stats: avg=92.88ms min=19.50ms max=150.33ms count=10
+12-26 12:54:58.153  4747  7837 I SuaraNaya: dalam: sisi kanan dulu ya (1369/1369 ms)
+12-26 12:54:58.893  4747  4776 D EGL_emulation: app_time_stats: avg=130.14ms min=37.66ms max=155.58ms count=8
+12-26 12:54:59.036  4747  4780 D EGL_emulation: app_time_stats: avg=147.57ms min=120.44ms max=177.39ms count=8
+12-26 12:54:59.916  4747  4776 D EGL_emulation: app_time_stats: avg=140.60ms min=40.11ms max=199.99ms count=6
+12-26 12:55:00.084  4747  4780 D EGL_emulation: app_time_stats: avg=148.68ms min=125.38ms max=182.78ms count=7
+12-26 12:55:00.124   912  1045 D EGL_emulation: app_time_stats: avg=1070.93ms min=14.50ms max=3917.75ms count=4
+12-26 12:55:00.586   555   968 D CoreBackPreview: Window{eb34128 u0 com.bugarku.app/com.bugarku.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ffe1472, mPriority=0, mIsAnimationCallback=false}
+12-26 12:55:00.948  4747  4776 D EGL_emulation: app_time_stats: avg=125.59ms min=17.96ms max=323.12ms count=8
+12-26 12:55:01.068   555   682 I ImeTracker: com.bugarku.app:116967cf: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-26 12:55:01.068   555   682 I ImeTracker: com.bugarku.app:116967cf: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:55:01.070  1372  1372 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.bugarku.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-26 12:55:01.071   555  1591 W PackageConfigPersister: App-specific configuration not found for packageName: com.bugarku.app and userId: 0
+12-26 12:55:01.246  4747  4780 D EGL_emulation: app_time_stats: avg=165.93ms min=143.28ms max=184.94ms count=7
+12-26 12:55:01.908  8052  8052 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:55:01.915  8052  8052 I AndroidRuntime: Using default boot image
+12-26 12:55:01.920  8052  8052 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:55:01.988  4747  4776 D EGL_emulation: app_time_stats: avg=114.14ms min=32.85ms max=198.54ms count=7
+12-26 12:55:02.102  8052  8052 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:55:02.275  4747  4780 D EGL_emulation: app_time_stats: avg=169.55ms min=144.79ms max=222.07ms count=6
+12-26 12:55:02.472  8052  8052 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:55:03.192  4747  4776 D EGL_emulation: app_time_stats: avg=130.77ms min=16.33ms max=279.86ms count=6
+12-26 12:55:03.326  4747  4780 D EGL_emulation: app_time_stats: avg=150.04ms min=132.56ms max=177.63ms count=7
+12-26 12:55:04.286  4747  4776 D EGL_emulation: app_time_stats: avg=155.47ms min=12.87ms max=280.21ms count=7
+12-26 12:55:04.344  8052  8052 D AndroidRuntime: Shutting down VM
+12-26 12:55:04.440  4747  4780 D EGL_emulation: app_time_stats: avg=158.97ms min=144.15ms max=189.05ms count=7
+12-26 12:55:05.025   555  1698 I MediaFocusControl: requestAudioFocus() from uid/pid 10209/4747 AA=USAGE_MEDIA/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@f9db336 callingPack=com.bugarku.app req=3 flags=0x0 sdk=35
+12-26 12:55:05.026  4747  7837 I SuaraNaya: dalam: pelanpelan nikmati regangannya (2028/2028 ms)
+12-26 12:55:05.457  4747  4780 D EGL_emulation: app_time_stats: avg=145.27ms min=124.30ms max=169.99ms count=7
+12-26 12:55:05.473  4747  4776 D EGL_emulation: app_time_stats: avg=180.84ms min=71.01ms max=285.00ms count=6
+12-26 12:55:05.643  8078  8078 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:55:05.650  8078  8078 I AndroidRuntime: Using default boot image
+12-26 12:55:05.651  8078  8078 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:55:05.847  8078  8078 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:55:05.901  8078  8078 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:55:06.482  4747  4776 D EGL_emulation: app_time_stats: avg=178.91ms min=153.96ms max=241.70ms count=5
+12-26 12:55:06.483  4747  4780 D EGL_emulation: app_time_stats: avg=145.45ms min=117.31ms max=172.57ms count=7
+12-26 12:55:07.524  4747  4780 D EGL_emulation: app_time_stats: avg=148.66ms min=136.51ms max=162.09ms count=7
+12-26 12:55:07.545  8078  8078 D AndroidRuntime: Shutting down VM
+12-26 12:55:07.582  4747  4776 D EGL_emulation: app_time_stats: avg=118.62ms min=16.39ms max=180.48ms count=7
+12-26 12:55:08.605  4747  4780 D EGL_emulation: app_time_stats: avg=153.89ms min=130.74ms max=191.59ms count=7
+12-26 12:55:08.648  4747  4776 D EGL_emulation: app_time_stats: avg=131.62ms min=50.80ms max=167.62ms count=6
+12-26 12:55:08.850  8097  8097 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:55:08.854  8097  8097 I AndroidRuntime: Using default boot image
+12-26 12:55:08.854  8097  8097 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:55:09.115  8097  8097 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:55:09.236  8097  8097 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:55:09.607  4747  4780 D EGL_emulation: app_time_stats: avg=165.81ms min=146.38ms max=190.65ms count=6
+12-26 12:55:09.791  4747  4776 D EGL_emulation: app_time_stats: avg=124.22ms min=12.41ms max=289.95ms count=7
+12-26 12:55:10.650  4747  4780 D EGL_emulation: app_time_stats: avg=148.86ms min=144.21ms max=154.62ms count=7
+12-26 12:55:10.804  4747  4776 D EGL_emulation: app_time_stats: avg=144.23ms min=13.32ms max=260.87ms count=6
+12-26 12:55:10.877  8097  8097 D AndroidRuntime: Shutting down VM
+12-26 12:55:11.774  4747  4780 D EGL_emulation: app_time_stats: avg=160.46ms min=133.53ms max=177.62ms count=7
+12-26 12:55:11.908  4747  4776 D EGL_emulation: app_time_stats: avg=183.08ms min=33.32ms max=311.48ms count=6
+12-26 12:55:12.276   555  1673 D CoreBackPreview: Window{eb34128 u0 com.bugarku.app/com.bugarku.app.MainActivity}: Setting back callback null
+12-26 12:55:12.327   555  1673 W InputManager-JNI: Input channel object 'eb34128 com.bugarku.app/com.bugarku.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:55:12.420   555   682 I ImeTracker: com.bugarku.app:8a1e395b: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-26 12:55:12.421   555   682 I ImeTracker: com.bugarku.app:8a1e395b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:55:12.423  1372  1372 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.bugarku.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-26 12:55:12.426   555  1673 W PackageConfigPersister: App-specific configuration not found for packageName: com.bugarku.app and userId: 0
+12-26 12:55:13.212  8118  8118 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:55:13.216  8118  8118 I AndroidRuntime: Using default boot image
+12-26 12:55:13.216  8118  8118 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:55:13.278  8118  8118 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:55:13.303  8118  8118 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:55:14.325  8118  8118 D AndroidRuntime: Shutting down VM
+12-26 12:55:15.218  4747  4776 D EGL_emulation: app_time_stats: avg=662.08ms min=55.22ms max=2785.96ms count=5
+12-26 12:55:16.325  4747  4776 D EGL_emulation: app_time_stats: avg=138.29ms min=105.63ms max=188.54ms count=8
+12-26 12:55:16.472  4747  4780 D EGL_emulation: app_time_stats: avg=107.75ms min=76.67ms max=154.64ms count=11
+12-26 12:55:16.480  1372  1372 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.bugarku.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-26 12:55:16.486   555  1591 W PackageConfigPersister: App-specific configuration not found for packageName: com.bugarku.app and userId: 0
+12-26 12:55:17.022   912   921 W ndroid.systemui: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~0I1ccGBTXNKuimnFE1qAkA==/com.bugarku.app-HokMW7yB60q0pJ-c63aMYw==/base.apk' with 2 weak references
+12-26 12:55:17.054   555   579 V WindowManager:         {WCT{RemoteToken{4af8a57 Task{37f0d05 #10 type=standard A=10209:com.bugarku.app}}} m=CHANGE f=NONE p=WCT{RemoteToken{653dc50 DefaultTaskDisplayArea@82890051}} leash=Surface(name=Task=10)/@0xa89b50a sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 1600, 720) d=0 taskParent=-1},
+12-26 12:55:17.706  4747  4776 D EGL_emulation: app_time_stats: avg=130.66ms min=35.53ms max=367.03ms count=9
+12-26 12:55:17.790  4747  4780 D EGL_emulation: app_time_stats: avg=91.66ms min=70.33ms max=119.48ms count=12
+12-26 12:55:18.739  4747  4776 D EGL_emulation: app_time_stats: avg=78.77ms min=13.15ms max=136.27ms count=12
+12-26 12:55:18.820  4747  4780 D EGL_emulation: app_time_stats: avg=78.54ms min=68.12ms max=92.56ms count=13
+12-26 12:55:19.774  4747  4776 D EGL_emulation: app_time_stats: avg=87.45ms min=12.44ms max=153.12ms count=11
+12-26 12:55:19.836  4747  4780 D EGL_emulation: app_time_stats: avg=77.40ms min=64.61ms max=89.92ms count=13
+12-26 12:55:20.902  4747  4780 D EGL_emulation: app_time_stats: avg=81.20ms min=63.20ms max=104.74ms count=13
+12-26 12:55:20.903  4747  4776 D EGL_emulation: app_time_stats: avg=93.74ms min=79.23ms max=146.03ms count=12
+12-26 12:55:21.916  4747  4780 D EGL_emulation: app_time_stats: avg=83.82ms min=74.48ms max=101.98ms count=12
+12-26 12:55:21.932  4747  4776 D EGL_emulation: app_time_stats: avg=87.92ms min=19.65ms max=154.16ms count=11
+12-26 12:55:22.911  1372  1372 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.bugarku.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-26 12:55:22.927   555  1722 W PackageConfigPersister: App-specific configuration not found for packageName: com.bugarku.app and userId: 0
+12-26 12:55:23.056   555   579 V WindowManager:         {WCT{RemoteToken{4af8a57 Task{37f0d05 #10 type=standard A=10209:com.bugarku.app}}} m=CHANGE f=NONE p=WCT{RemoteToken{653dc50 DefaultTaskDisplayArea@82890051}} leash=Surface(name=Task=10)/@0xa89b50a sb=Rect(0, 0 - 1600, 720) eb=Rect(0, 0 - 720, 1600) d=0 taskParent=-1},
+12-26 12:55:24.256  4747  4780 D EGL_emulation: app_time_stats: avg=120.32ms min=94.24ms max=170.89ms count=10
+12-26 12:55:24.268  4747  4776 D EGL_emulation: app_time_stats: avg=113.26ms min=23.76ms max=181.60ms count=10
+12-26 12:55:25.332  4747  4780 D EGL_emulation: app_time_stats: avg=97.38ms min=81.47ms max=124.88ms count=11
+12-26 12:55:25.353  4747  4776 D EGL_emulation: app_time_stats: avg=120.48ms min=98.06ms max=181.17ms count=9
+12-26 12:55:26.091  8162  8162 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:55:26.100  8162  8162 I AndroidRuntime: Using default boot image
+12-26 12:55:26.100  8162  8162 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:55:26.192   912  1045 D EGL_emulation: app_time_stats: avg=1083.55ms min=115.56ms max=2807.71ms count=3
+12-26 12:55:26.231  8162  8162 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:55:26.283  8162  8162 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:55:26.411  4747  4780 D EGL_emulation: app_time_stats: avg=106.82ms min=92.86ms max=115.50ms count=10
+12-26 12:55:26.448  4747  4776 D EGL_emulation: app_time_stats: avg=103.45ms min=19.96ms max=208.83ms count=9
+12-26 12:55:27.469  4747  4780 D EGL_emulation: app_time_stats: avg=95.75ms min=79.52ms max=112.53ms count=11
+12-26 12:55:27.493  4747  4776 D EGL_emulation: app_time_stats: avg=128.57ms min=90.78ms max=185.25ms count=8
+12-26 12:55:28.120  8162  8162 D AndroidRuntime: Shutting down VM
+12-26 12:55:28.520  4747  4780 D EGL_emulation: app_time_stats: avg=103.67ms min=91.57ms max=120.66ms count=10
+12-26 12:55:28.527  4747  4776 D EGL_emulation: app_time_stats: avg=105.60ms min=99.25ms max=117.91ms count=9
+12-26 12:55:29.330  8179  8179 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:55:29.335  8179  8179 I AndroidRuntime: Using default boot image
+12-26 12:55:29.336  8179  8179 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:55:29.445  8179  8179 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:55:29.488  8179  8179 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:55:29.524  4747  4780 D EGL_emulation: app_time_stats: avg=110.25ms min=89.11ms max=131.64ms count=9
+12-26 12:55:29.651  4747  4776 D EGL_emulation: app_time_stats: avg=102.63ms min=20.39ms max=209.10ms count=10
+12-26 12:55:30.532  4747  4780 D EGL_emulation: app_time_stats: avg=99.95ms min=89.35ms max=115.63ms count=10
+12-26 12:55:30.658  4747  4776 D EGL_emulation: app_time_stats: avg=111.57ms min=94.30ms max=179.57ms count=9
+12-26 12:55:30.941  8179  8179 D AndroidRuntime: Shutting down VM
+12-26 12:55:31.606  4747  4780 D EGL_emulation: app_time_stats: avg=96.26ms min=80.19ms max=116.67ms count=11
+12-26 12:55:31.712  4747  4776 D EGL_emulation: app_time_stats: avg=122.19ms min=23.59ms max=265.94ms count=8
+12-26 12:55:32.500  8196  8196 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 12:55:32.509  8196  8196 I AndroidRuntime: Using default boot image
+12-26 12:55:32.509  8196  8196 I AndroidRuntime: Leaving lock profiling enabled
+12-26 12:55:32.628  4747  4780 D EGL_emulation: app_time_stats: avg=101.56ms min=67.97ms max=117.74ms count=10
+12-26 12:55:32.658  8196  8196 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 12:55:32.749  4747  4776 D EGL_emulation: app_time_stats: avg=114.89ms min=94.38ms max=184.85ms count=9
+12-26 12:55:32.891  8196  8196 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 12:55:33.688  4747  4780 D EGL_emulation: app_time_stats: avg=102.64ms min=81.04ms max=112.14ms count=10
+12-26 12:55:33.805  4747  4776 D EGL_emulation: app_time_stats: avg=116.54ms min=100.56ms max=177.93ms count=9
+12-26 12:55:34.730  4747  4780 D EGL_emulation: app_time_stats: avg=103.53ms min=81.17ms max=116.73ms count=10
+12-26 12:55:34.844  4747  4776 D EGL_emulation: app_time_stats: avg=115.40ms min=89.31ms max=181.21ms count=9
+12-26 12:55:35.595  8196  8196 D AndroidRuntime: Shutting down VM
+12-26 12:55:35.757  4747  4780 D EGL_emulation: app_time_stats: avg=102.00ms min=85.14ms max=117.08ms count=10
+12-26 12:55:35.879  4747  4776 D EGL_emulation: app_time_stats: avg=121.07ms min=91.76ms max=202.45ms count=8
+12-26 12:55:36.764  4747  4780 D EGL_emulation: app_time_stats: avg=100.31ms min=80.11ms max=134.55ms count=10
+12-26 12:55:36.880  4747  4776 D EGL_emulation: app_time_stats: avg=125.08ms min=74.08ms max=256.40ms count=8
+12-26 12:55:37.815  4747  4780 D EGL_emulation: app_time_stats: avg=103.09ms min=73.79ms max=126.78ms count=10
+12-26 12:55:37.925  4747  4776 D EGL_emulation: app_time_stats: avg=98.78ms min=19.75ms max=121.64ms count=9
