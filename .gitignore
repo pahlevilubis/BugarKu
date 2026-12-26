@@ -7,7 +7,7 @@ local.properties
 .DS_Store
 captures/
 build.log
-tools/__pycache__/
+__pycache__/
 
 # Kunci dan rahasia: jangan pernah di-commit
 *.keystore
@@ -19,4 +19,3 @@ key.properties
 tools/peraga3d/web/*.bin
 tools/peraga3d/web/tex/
 tools/peraga3d/web/mini/
-tools/peraga3d/__pycache__/
